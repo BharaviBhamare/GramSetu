@@ -1,0 +1,8 @@
+GramSetu - Document Intelligence Test
+
+GramSetu is an AI-powered platform designed to
+help citizens discover government schemes.
+
+The platform uses document intelligence and
+retrieval augmented generation to process
+government documents and provide relevant information.

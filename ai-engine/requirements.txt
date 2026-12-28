@@ -1,0 +1,16 @@
+# PDF and document processing
+PyMuPDF
+python-docx
+
+# Text processing and embeddings
+sentence-transformers
+
+# Vector database
+chromadb
+
+# OCR and image processing
+pytesseract
+Pillow
+
+# Environment configuration
+python-dotenv
