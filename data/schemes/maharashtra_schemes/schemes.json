@@ -1,0 +1,87 @@
+
+{
+  "category": "state_schemes",
+  "state": "Maharashtra",
+  "language": "mr",
+  "last_checked": "2026-12-26",
+  "schemes": [
+    {
+      "scheme_id": "MAJHI_LADKI_BAHIN",
+      "scheme_name": "मुख्यमंत्री माझी लाडकी बहीण योजना",
+      "short_name": "Ladki Bahin Yojana",
+      "department": "Women and Child Development Department",
+      "government_level": "state",
+      "state": "Maharashtra",
+      "category": "women_welfare",
+      "description": "महिलांचे आर्थिक स्वावलंबन, आरोग्य आणि पोषण सुधारण्यासाठी आर्थिक सहाय्य योजना.",
+      "benefits": {
+        "type": "financial_assistance",
+        "amount": 1500,
+        "currency": "INR",
+        "frequency": "monthly",
+        "payment_method": "DBT"
+      },
+      "eligibility": [
+        "Applicant must be a woman.",
+        "Applicant must be a resident of Maharashtra.",
+        "Applicant age must be between 21 and 65 years.",
+        "Annual family income must not exceed INR 250000.",
+        "Applicant must have an Aadhaar-linked bank account.",
+        "Eligible categories include married, widowed, divorced, abandoned and destitute women, and one unmarried woman per family."
+      ],
+      "application_url": "https://ladakibahin.maharashtra.gov.in/",
+      "source_url": "https://pune.gov.in/en/scheme/mukhyamantri-majhi-ladki-bahin-yojana/",
+      "source_status": "official_government_source",
+      "verification_status": "needs_periodic_review"
+    },
+    {
+      "scheme_id": "LEK_LADKI",
+      "scheme_name": "लेक लाडकी योजना",
+      "short_name": "Lek Ladki Yojana",
+      "department": "Women and Child Development Department",
+      "government_level": "state",
+      "state": "Maharashtra",
+      "category": "girl_child_welfare",
+      "description": "मुलींच्या जन्मास प्रोत्साहन, शिक्षण आणि सक्षमीकरणासाठी टप्प्याटप्प्याने आर्थिक सहाय्य.",
+      "benefits": {
+        "type": "staged_financial_assistance",
+        "currency": "INR",
+        "total_amount": 101000,
+        "stages": [
+          {
+            "stage": "At birth",
+            "amount": 5000
+          },
+          {
+            "stage": "Admission to Class 1",
+            "amount": 6000
+          },
+          {
+            "stage": "Admission to Class 6",
+            "amount": 7000
+          },
+          {
+            "stage": "Admission to Class 11",
+            "amount": 8000
+          },
+          {
+            "stage": "After completing 18 years",
+            "amount": 75000
+          }
+        ],
+        "payment_method": "DBT"
+      },
+      "eligibility": [
+        "Girl child must be born on or after 1 April 2023.",
+        "Family must hold a Yellow or Orange ration card.",
+        "Family must be a resident of Maharashtra.",
+        "Annual family income must not exceed INR 100000.",
+        "Scheme applies to one or two eligible girl children subject to official conditions."
+      ],
+      "application_process": "Application is submitted through the relevant Anganwadi worker with required documents.",
+      "source_url": "https://icds.gov.in/sites/default/files/2024-03/Lek_Ladki.pdf",
+      "source_status": "official_government_resolution",
+      "verification_status": "needs_periodic_review"
+    }
+  ]
+}
