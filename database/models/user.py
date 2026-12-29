@@ -1,5 +1,5 @@
 
-from sqlalchemy import Column, String, DateTime, text
+from sqlalchemy import Column, String, DateTime, Text, text
 from sqlalchemy.dialects.postgresql import UUID
 
 from .base import Base
@@ -14,9 +14,13 @@ class User(Base):
         server_default=text("gen_random_uuid()")
     )
 
+    full_name = Column(String(150), nullable=True)
+
     email = Column(String, unique=True, nullable=True)
 
     mobile_number = Column(String, unique=True, nullable=True)
+
+    password_hash = Column(Text, nullable=True)
 
     role = Column(
         String,

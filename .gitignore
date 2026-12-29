@@ -224,3 +224,9 @@ __marimo__/
 # GramSetu voice generated files
 ai-engine/voice/outputs/
 ai-engine/voice/samples/
+
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
