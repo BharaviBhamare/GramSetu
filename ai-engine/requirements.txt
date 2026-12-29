@@ -2,11 +2,8 @@
 PyMuPDF
 python-docx
 
-# Text processing and embeddings
+# Text processing and semantic embeddings
 sentence-transformers
-
-# Vector database
-chromadb
 
 # OCR and image processing
 pytesseract
