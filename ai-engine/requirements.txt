@@ -2,12 +2,14 @@
 PyMuPDF
 python-docx
 
-# Text processing and semantic embeddings
-sentence-transformers
+# Local semantic embeddings
+torch
+transformers
+
+# Optional hosted embedding provider
+huggingface-hub
+python-dotenv
 
 # OCR and image processing
 pytesseract
 Pillow
-
-# Environment configuration
-python-dotenv

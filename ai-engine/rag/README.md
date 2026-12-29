@@ -8,7 +8,7 @@ The purpose of this module is to help users discover information from government
 
 The pipeline is designed to provide relevant answers grounded in retrieved document content, along with source references.
 
-The current implementation uses SQLite for persistent vector storage and Python-based cosine similarity for document retrieval.
+The current implementation uses SQLite for persistent vector storage, semantic embeddings for text representation, and Python-based cosine similarity for document retrieval.
 
 ---
 
@@ -76,12 +76,13 @@ QUERY EMBEDDING     |
 
 1. Document Loader extracts readable text from uploaded documents.
 2. Text Chunker divides extracted text into smaller chunks.
-3. Embedding Service converts chunks into numerical vectors.
+3. Embedding Service converts document chunks into numerical vectors.
 4. SQLite Vector Store saves chunks, embeddings, and metadata.
-5. Retrieval Module searches for relevant chunks when a user asks a question.
-6. Context Builder prepares the retrieved information for response generation.
-7. Response Generator creates a response using the available context.
-8. Source Citation Manager attaches references to the response.
+5. When a user asks a question, the same embedding service converts the query into a vector.
+6. Retrieval Module searches for relevant chunks using cosine similarity.
+7. Context Builder prepares the retrieved information for response generation.
+8. Response Generator creates a response using the available context.
+9. Source Citation Manager attaches references to the response.
 
 ---
 
@@ -134,10 +135,12 @@ Test scripts may create temporary databases for isolated testing.
 | SQLite | Persistent document and embedding storage |
 | PyMuPDF | PDF text extraction |
 | python-docx | DOCX text extraction |
-| Sentence Transformers | Semantic embedding generation |
-| NumPy-style vector operations | Numerical similarity calculations |
+| PyTorch | Local embedding model execution |
+| Hugging Face Transformers | Tokenization and model loading |
+| Hugging Face Hub | Optional hosted embedding provider |
+| Python numerical operations | Cosine similarity calculations |
 | Python unittest | Automated testing |
-| Hashing Embeddings | Lightweight testing provider |
+| Hashing Embeddings | Testing-only embedding provider |
 
 ### Important Storage Decision
 
@@ -147,7 +150,9 @@ However, its gRPC native dependency encountered a Windows application-control re
 
 Therefore, SQLite was selected as the storage solution.
 
-This implementation stores embeddings as serialized numerical vectors and performs cosine similarity calculations in Python.
+The implementation stores embeddings as serialized numerical vectors and performs exact cosine similarity calculations in Python.
+
+This means the current implementation uses a linear search over stored vectors rather than an approximate nearest-neighbour index.
 
 No additional SQLite package is required because `sqlite3` is included in Python's standard library.
 
@@ -196,23 +201,57 @@ Chunking helps retrieve relevant sections instead of processing entire documents
 
 ### 6.4 Embedding Service – embeddings.py
 
-Converts text into numerical vectors.
+Converts text into numerical vector representations.
 
-Two providers are implemented:
+The module follows a provider-based architecture, allowing different embedding implementations to be used through a common interface.
+
+Three providers are currently implemented.
 
 **SentenceTransformerProvider**
 
-Uses the Sentence Transformers model:
+Uses the pretrained model:
 
 `sentence-transformers/all-MiniLM-L6-v2`
 
+Although the provider retains the name `SentenceTransformerProvider`, its current implementation uses Hugging Face Transformers and PyTorch directly instead of importing the `sentence-transformers` library.
+
+The implementation:
+
+- Loads the tokenizer using `AutoTokenizer`.
+- Loads the model using `AutoModel`.
+- Generates token embeddings.
+- Applies attention-mask-based mean pooling.
+- Performs L2 normalization.
+- Generates 384-dimensional embeddings.
+- Processes input texts in batches.
+- Runs the model on CPU.
+
+This provider has been independently tested through the embedding service and SQLite vector store.
+
 **HashingEmbeddingProvider**
 
-Generates deterministic vectors using feature hashing.
+Generates deterministic numerical vectors using feature hashing.
 
-It is intended for testing storage and retrieval mechanics.
+It is primarily intended for:
 
-Important: Hashing embeddings are not a replacement for semantic embeddings.
+- Unit testing.
+- Storage validation.
+- Embedding serialization testing.
+- Retrieval mechanics testing.
+
+Important: Hashing embeddings are not semantic embeddings and should not be used as a replacement for the local Transformer-based provider when evaluating semantic retrieval quality.
+
+**RemoteEmbeddingProvider**
+
+Provides an optional hosted embedding implementation through Hugging Face Inference Providers.
+
+It uses:
+
+- Hugging Face Hub.
+- An environment-based API token.
+- A hosted embedding model.
+
+This provider is implemented but has not yet been validated against the current RAG pipeline.
 
 ### 6.5 SQLite Vector Store – vector_store.py
 
@@ -241,6 +280,12 @@ The vector store maintains document information such as:
 - Custom metadata.
 - Character positions.
 - Creation timestamp.
+
+The vector store obtains the embedding dimension dynamically from the configured embedding service.
+
+It uses the same embedding provider for document chunks and query embeddings.
+
+Important: Embeddings from different providers must not be mixed in the same collection, even when they have the same dimensions, because their vector representations are different.
 
 ### 6.6 Retrieval Module – retrieval.py
 
@@ -364,6 +409,8 @@ cd C:\Users\pooja\GramSetu\GramSetu
 pip install -r ai-engine/requirements.txt
 ```
 
+The requirements file includes the dependencies for local semantic embeddings and optional hosted embedding support.
+
 SQLite does not require a separate pip installation.
 
 ### Step 4: Verify SQLite
@@ -392,7 +439,7 @@ Text Chunker:
 python ai-engine/rag/text_chunker.py
 ```
 
-Embeddings:
+Embedding Module:
 
 ```powershell
 python ai-engine/rag/embeddings.py
@@ -418,25 +465,37 @@ The project uses Python's built-in `unittest` framework.
 
 ### Available Test Commands
 
+Retrieval:
+
 ```powershell
 python ai-engine/rag/test_retrieval.py
 ```
+
+Context Builder:
 
 ```powershell
 python ai-engine/rag/test_context_builder.py
 ```
 
+Response Generator:
+
 ```powershell
 python ai-engine/rag/test_response_generator.py
 ```
+
+Source Citations:
 
 ```powershell
 python ai-engine/rag/test_source_citations.py
 ```
 
+Document Management:
+
 ```powershell
 python ai-engine/rag/test_document_management.py
 ```
+
+Persistence:
 
 ```powershell
 python ai-engine/rag/test_persistence.py write
@@ -446,12 +505,30 @@ python ai-engine/rag/test_persistence.py write
 python ai-engine/rag/test_persistence.py read
 ```
 
+Integrated RAG Pipeline:
+
 ```powershell
 python ai-engine/rag/test_rag_pipeline.py
 ```
 
+Vector Store:
+
 ```powershell
 python ai-engine/rag/vector_store.py
+```
+
+Embedding Module:
+
+```powershell
+python ai-engine/rag/embeddings.py
+```
+
+### Additional Validation
+
+Compile all Python files:
+
+```powershell
+python -m compileall -q ai-engine/rag
 ```
 
 ---
@@ -466,8 +543,9 @@ python ai-engine/rag/vector_store.py
 | TXT Extraction | Implemented and tested |
 | Text Chunking | Implemented and tested |
 | Embedding Provider Interface | Implemented |
+| Local Semantic Embeddings | Implemented and independently tested |
 | Hashing Embeddings | Implemented and tested |
-| Sentence Transformer Provider | Implemented |
+| Remote Embedding Provider | Implemented, not yet validated |
 | SQLite Vector Store | Implemented and tested |
 | Embedding Serialization | Implemented and tested |
 | Cosine Similarity | Implemented and tested |
@@ -480,28 +558,43 @@ python ai-engine/rag/vector_store.py
 | Document Re-ingestion | Implemented and tested |
 | Transaction Rollback | Implemented and tested |
 | Persistence Across Processes | Verified |
+| Small-scale Semantic Retrieval Integration | Passed |
+| Large-scale Semantic Retrieval Evaluation | Pending |
 | Real LLM Integration | Pending |
-| Semantic Retrieval Validation | Pending |
 | Backend Integration | Pending |
 
 ---
 
 ## 12. Current Testing Results
 
-The following regression and document management tests have passed.
+The existing regression and document management test suites have passed.
 
-| Test Suite | Validations | Result |
+| Test Suite | Tests | Result |
 |---|---:|---|
-| SQLite Vector Store | 8 | PASS |
-| RAG Pipeline Integration | 9 | PASS |
-| Document Management | 6 | PASS |
-| **Total** | **23** | **PASS** |
+| SQLite Vector Store | 8 validations | PASS |
+| RAG Pipeline Integration | 9 tests | PASS |
+| Document Management | 6 tests | PASS |
+| **Total regression and document management tests** | **15 tests** | **PASS** |
 
-Additional individual tests for retrieval, context building, response generation, source citations, and persistence have also passed.
+Additional validations have also been completed:
 
-These results verify the current implementation and integration mechanics.
+| Validation | Result |
+|---|---|
+| Embedding Module | PASS |
+| Local Transformer Embedding Generation | PASS |
+| 384-Dimensional Embedding Validation | PASS |
+| Embedding Normalization | PASS |
+| Small-scale Semantic Similarity Test | PASS |
+| SQLite Semantic Retrieval Integration | PASS |
+| Python Compilation | PASS |
 
-They do not establish semantic retrieval quality or the accuracy of responses from a real LLM.
+These tests verify the current implementation, embedding generation, storage, and integration mechanics.
+
+The small-scale semantic retrieval test used a limited sample dataset containing agricultural assistance, scholarships, and programming-related documents.
+
+It does not establish retrieval quality across a large collection of government documents.
+
+Response generation tests currently use a mock LLM provider and do not verify responses from a real language model.
 
 ---
 
@@ -510,13 +603,18 @@ They do not establish semantic retrieval quality or the accuracy of responses fr
 The following improvements are still required:
 
 1. Connect a real LLM provider.
-2. Validate semantic retrieval using Sentence Transformer embeddings.
-3. Evaluate retrieval quality with representative government documents and queries.
+2. Evaluate semantic retrieval using representative government documents and queries.
+3. Measure retrieval quality using suitable evaluation metrics.
 4. Improve retrieval efficiency for larger document collections.
 5. Integrate the RAG pipeline with the main GramSetu backend.
-6. Implement additional document processing capabilities as required.
+6. Validate the optional remote embedding provider.
+7. Implement additional document processing capabilities as required.
 
-SQLite currently performs exact cosine similarity calculations over stored embeddings. This approach is suitable for the current development stage but may require optimization as the document collection grows.
+SQLite currently performs exact cosine similarity calculations over stored embeddings using Python.
+
+This approach is suitable for the current development stage but may require optimization as the document collection grows.
+
+The current local embedding provider runs on CPU, so embedding generation time may increase when processing large document collections.
 
 ---
 
@@ -540,8 +638,10 @@ Planned improvements include:
 
 The GramSetu RAG Pipeline establishes the foundation for document-based information retrieval and context-grounded response generation.
 
-The current implementation supports document loading, chunking, embedding generation, persistent SQLite storage, similarity-based retrieval, context construction, response generation through a provider interface, and source citations.
+The current implementation supports document loading, chunking, semantic embedding generation, persistent SQLite storage, similarity-based retrieval, context construction, response generation through a provider interface, and source citations.
 
-Document replacement and transaction rollback safeguards have also been implemented and tested.
+It also includes a testing-only hashing provider, optional hosted embedding support, and document replacement safeguards using SQLite transactions.
 
-The next development stage will focus on real LLM integration, semantic retrieval validation, and integration with the main GramSetu application.
+The implementation has passed its current regression tests, document management tests, embedding validations, and small-scale semantic retrieval integration tests.
+
+The next development stage will focus on real LLM integration, broader semantic retrieval evaluation, and integration with the main GramSetu application.
