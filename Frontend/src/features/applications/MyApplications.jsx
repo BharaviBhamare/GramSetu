@@ -16,6 +16,7 @@ import {
   ClipboardCheck,
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { getApplications as getApplicationsApi } from '../../services/api';
 
 const APPLICATIONS_KEY = 'gramsetu_applications';
 const SAVED_KEY = 'gramsetu_saved_benefits';
@@ -190,6 +191,31 @@ export default function MyApplications() {
       setApplications(readStorage(APPLICATIONS_KEY));
       setSavedBenefits(readStorage(SAVED_KEY));
     };
+
+    const token = sessionStorage.getItem('gramsetu_token');
+    if (token) {
+      getApplicationsApi()
+        .then((res) => {
+          const mapped = (res.applications || []).map((a) => ({
+            id: a.id,
+            schemeId: a.scheme_id,
+            name: a.scheme_name || a.application_reference,
+            status: a.application_status,
+            reference: a.application_reference,
+            updatedAt: a.updated_at,
+            fromServer: true,
+          }));
+          if (mapped.length > 0) {
+            setApplications((prev) => {
+              const seen = new Set(mapped.map((m) => String(m.schemeId)));
+              return [...mapped, ...prev.filter((p) => !seen.has(String(p.schemeId)))];
+            });
+          }
+        })
+        .catch(() => {
+          // Keep local records if backend is unreachable
+        });
+    }
 
     window.addEventListener('applicationsUpdated', refreshData);
     window.addEventListener('savedBenefitsUpdated', refreshData);

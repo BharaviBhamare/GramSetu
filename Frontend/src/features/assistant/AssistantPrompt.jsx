@@ -1,8 +1,10 @@
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Mic, Send, Sparkles } from 'lucide-react';
+import { Mic, MicOff, Send, Sparkles } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+
+const SPEECH_CODES = { en: 'en-IN', mr: 'mr-IN', hi: 'hi-IN' };
 
 const promptContent = {
   en: {
@@ -41,10 +43,44 @@ const promptContent = {
 
 export default function AssistantPrompt() {
   const [message, setMessage] = useState('');
+  const [listening, setListening] = useState(false);
+  const recognitionRef = useRef(null);
   const navigate = useNavigate();
   const { language } = useLanguage();
 
   const content = promptContent[language] || promptContent.en;
+
+  const handleVoice = () => {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      navigate('/assistant');
+      return;
+    }
+    if (listening && recognitionRef.current) {
+      recognitionRef.current.stop();
+      setListening(false);
+      return;
+    }
+    try {
+      const recognition = new SpeechRec();
+      recognition.lang = SPEECH_CODES[language] || 'en-IN';
+      recognition.interimResults = false;
+      recognition.onstart = () => setListening(true);
+      recognition.onresult = (event) => {
+        const transcript = event.results?.[0]?.[0]?.transcript || '';
+        if (transcript) {
+          setMessage((prev) => (prev ? `${prev} ${transcript}` : transcript));
+        }
+      };
+      recognition.onerror = () => setListening(false);
+      recognition.onend = () => setListening(false);
+      recognitionRef.current = recognition;
+      recognition.start();
+    } catch {
+      setListening(false);
+      navigate('/assistant');
+    }
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -89,11 +125,16 @@ export default function AssistantPrompt() {
             <div className="flex gap-3">
               <button
                 type="button"
+                onClick={handleVoice}
                 aria-label={content.voice}
                 title={content.voice}
-                className="p-4 rounded-2xl border border-[#202B45]/15 hover:bg-[#F4EBDD]"
+                className={`p-4 rounded-2xl border transition ${
+                  listening
+                    ? 'bg-[#C66B51] text-white border-[#C66B51]'
+                    : 'border-[#202B45]/15 hover:bg-[#F4EBDD]'
+                }`}
               >
-                <Mic size={21} />
+                {listening ? <MicOff size={21} /> : <Mic size={21} />}
               </button>
 
               <button

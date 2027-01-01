@@ -1,0 +1,30 @@
+# GramSetu Backend & AI Integration Requirements
+# Core FastAPI + PostgreSQL
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+SQLAlchemy>=2.0.30
+pg8000>=1.31.0
+psycopg[binary]>=3.2.0
+python-dotenv>=1.0.1
+PyJWT>=2.9.0
+pydantic>=2.9.0
+python-multipart>=0.0.12
+httpx>=0.27.0
+requests>=2.32.0
+
+# Document Intelligence & RAG
+PyMuPDF>=1.24.0
+python-docx>=1.1.0
+pytesseract>=0.3.13
+Pillow>=10.4.0
+# Optional heavy ML dependencies (uncomment or install separately on capable hosts):
+# sentence-transformers>=3.0.0
+# chromadb>=0.5.0
+
+# Voice Integration (install when server-side voice is enabled)
+langdetect>=1.0.9
+gTTS>=2.5.0
+# faster-whisper>=1.0.0
+
+# Testing
+pytest>=8.3.0

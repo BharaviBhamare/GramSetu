@@ -1,0 +1,1882 @@
+{
+  "metadata": {
+    "catalog_name": "GramSetu Verified Official Government Schemes Catalog",
+    "version": "1.0.0",
+    "scope": "Central Government of India and Government of Maharashtra (subset of official schemes — not exhaustive of all Indian schemes)",
+    "sources_referenced": [
+      "https://www.myscheme.gov.in/",
+      "https://www.india.gov.in/",
+      "https://maharashtra.gov.in/",
+      "https://www.pib.gov.in/",
+      "Individual official ministry and department portals listed per scheme"
+    ],
+    "notes": [
+      "No fabricated schemes, benefit amounts, eligibility rules, deadlines, or registration URLs.",
+      "Newly ingested schemes are saved with scheme_status='under_verification' and scheme_sources.verification_status='pending' until official admin review.",
+      "direct_form_url is populated only where a dedicated registration/application endpoint is published and checked; otherwise left null and application_portal_url is shown.",
+      "benefit_amount is null where benefits are variable, loan-based, non-cash, insurance-sum-insured, or percentage subsidies rather than a fixed cash grant."
+    ]
+  },
+  "schemes": [
+    {
+      "scheme_code": "IN-PM-KISAN",
+      "scheme_name": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)",
+      "alt_names": [
+        "पीएम किसान सम्मान निधि",
+        "पीएम किसान योजना",
+        "PM Kisan"
+      ],
+      "preserve_existing": true,
+      "description": "Central sector scheme providing income support of Rs. 6,000 per year in three equal installments to eligible landholding farmer families across India.",
+      "department_name": "Ministry of Agriculture and Farmers Welfare",
+      "department_level": "central",
+      "state": null,
+      "government_level": "central",
+      "scheme_category": "Agriculture & Farmers",
+      "benefit_type": "financial_assistance",
+      "benefit_amount": 6000,
+      "benefit_frequency": "yearly",
+      "official_info_url": "https://www.myscheme.gov.in/schemes/pm-kisan",
+      "application_portal_url": "https://pmkisan.gov.in/",
+      "direct_form_url": "https://pmkisan.gov.in/RegistrationFormNew.aspx",
+      "helpline": "155261 / 011-24300606",
+      "data_source": "Ministry of Agriculture and Farmers Welfare (pmkisan.gov.in)",
+      "rules": [],
+      "documents": [],
+      "application_steps": []
+    },
+    {
+      "scheme_code": "MH-LADKI-BAHIN",
+      "scheme_name": "Mukhyamantri Majhi Ladki Bahin Yojana",
+      "alt_names": [
+        "मुख्यमंत्री माझी लाडकी बहीण योजना",
+        "लाडकी बहीण योजना",
+        "Majhi Ladki Bahin"
+      ],
+      "preserve_existing": true,
+      "description": "Maharashtra State Government women welfare scheme providing direct monthly financial assistance to eligible women citizens of Maharashtra.",
+      "department_name": "Women and Child Development Department",
+      "department_level": "state",
+      "state": "Maharashtra",
+      "government_level": "state",
+      "scheme_category": "Women & Child Welfare",
+      "benefit_type": "financial_assistance",
+      "benefit_amount": 1500,
+      "benefit_frequency": "monthly",
+      "official_info_url": "https://www.myscheme.gov.in/schemes/mmlby",
+      "application_portal_url": "https://ladakibahin.maharashtra.gov.in/",
+      "direct_form_url": null,
+      "helpline": null,
+      "data_source": "Women and Child Development Department, Maharashtra (ladakibahin.maharashtra.gov.in)",
+      "rules": [],
+      "documents": [],
+      "application_steps": []
+    },
+    {
+      "scheme_code": "MH-LEK-LADKI",
+      "scheme_name": "Lek Ladki Yojana",
+      "alt_names": [
+        "लेक लाडकी योजना",
+        "बालिका योजना महाराष्ट्र",
+        "Lek Ladki"
+      ],
+      "preserve_existing": true,
+      "description": "Maharashtra State Government financial assistance scheme supporting the birth, health, and education of eligible girl children in Maharashtra.",
+      "department_name": "Women and Child Development Department",
+      "department_level": "state",
+      "state": "Maharashtra",
+      "government_level": "state",
+      "scheme_category": "Girl Child & Education",
+      "benefit_type": "financial_assistance",
+      "benefit_amount": null,
+      "benefit_frequency": "other",
+      "official_info_url": "https://www.myscheme.gov.in/schemes/lly",
+      "application_portal_url": "https://maharashtra.gov.in/",
+      "direct_form_url": null,
+      "helpline": null,
+      "data_source": "Women and Child Development Department, Maharashtra (womenchild.maharashtra.gov.in)",
+      "rules": [],
+      "documents": [],
+      "application_steps": []
+    },
+    {
+      "scheme_code": "IN-PMFBY",
+      "scheme_name": "Pradhan Mantri Fasal Bima Yojana (PMFBY)",
+      "alt_names": [
+        "प्रधानमंत्री फसल बीमा योजना",
+        "पीक विमा योजना",
+        "Crop Insurance Scheme"
+      ],
+      "description": "Central crop insurance scheme protecting farmers against non-preventable crop losses due to natural calamities, pests, and diseases from pre-sowing to post-harvest. (पीक विमा / फसल बीमा)",
+      "department_name": "Ministry of Agriculture and Farmers Welfare",
+      "department_level": "central",
+      "state": null,
+      "government_level": "central",
+      "scheme_category": "Agriculture & Farmers",
+      "benefit_type": "insurance",
+      "benefit_amount": null,
+      "benefit_frequency": "other",
+      "official_info_url": "https://pmfby.gov.in/",
+      "application_portal_url": "https://pmfby.gov.in/",
+      "direct_form_url": null,
+      "helpline": "14447",
+      "data_source": "Ministry of Agriculture and Farmers Welfare (pmfby.gov.in)",
+      "rules": [
+        {
+          "rule_name": "Farmer Occupation",
+          "rule_description": "Available to farmers including sharecroppers and tenant farmers growing notified crops in notified areas.",
+          "rule_type": "occupation",
+          "conditions": {
+            "is_farmer": true
+          }
+        }
+      ],
+      "documents": [
+        {
+          "document_type": "identity",
+          "document_name": "Aadhaar Card",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "land_record",
+          "document_name": "Land Record (7/12 Extract / Khasra / Tenancy Agreement)",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "bank_details",
+          "document_name": "Bank Passbook",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "agriculture",
+          "document_name": "Sowing Certificate",
+          "is_mandatory": true
+        }
+      ],
+      "application_steps": [
+        {
+          "title": "Check notified crop and cut-off date on PMFBY portal",
+          "item_type": "other",
+          "is_mandatory": true
+        },
+        {
+          "title": "Apply online on pmfby.gov.in or via bank/CSC before seasonal deadline",
+          "item_type": "application",
+          "is_mandatory": true
+        },
+        {
+          "title": "Pay farmer share of premium and retain policy receipt",
+          "item_type": "other",
+          "is_mandatory": true
+        }
+      ]
+    },
+    {
+      "scheme_code": "IN-PM-KUSUM",
+      "scheme_name": "PM-KUSUM (Pradhan Mantri Kisan Urja Suraksha evam Utthaan Mahabhiyan)",
+      "alt_names": [
+        "पीएम कुसुम योजना",
+        "सौर पंप योजना",
+        "Solar Pump Scheme"
+      ],
+      "description": "Central scheme supporting farmers to install solar agricultural pumps, grid-connected solar power plants, and solarize existing grid-connected pumps to reduce diesel/electricity costs. (सौर कृषी पंप / सोलर पंप)",
+      "department_name": "Ministry of New and Renewable Energy",
+      "department_level": "central",
+      "state": null,
+      "government_level": "central",
+      "scheme_category": "Agriculture & Farmers",
+      "benefit_type": "subsidy",
+      "benefit_amount": null,
+      "benefit_frequency": "one_time",
+      "official_info_url": "https://www.myscheme.gov.in/schemes/pmkusum",
+      "application_portal_url": "https://mnre.gov.in/",
+      "direct_form_url": null,
+      "helpline": null,
+      "data_source": "Ministry of New and Renewable Energy (pmkusum.mnre.gov.in)",
+      "rules": [
+        {
+          "rule_name": "Farmer Landholding",
+          "rule_description": "Individual farmers, groups of farmers, cooperatives, panchayats, or FPOs with eligible agricultural land/water source as per state implementation.",
+          "rule_type": "occupation",
+          "conditions": {
+            "is_farmer": true
+          }
+        }
+      ],
+      "documents": [
+        {
+          "document_type": "identity",
+          "document_name": "Aadhaar Card",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "land_record",
+          "document_name": "Land Ownership Document (7/12 / RoR)",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "bank_details",
+          "document_name": "Bank Account Details",
+          "is_mandatory": true
+        }
+      ],
+      "application_steps": [
+        {
+          "title": "Check participating State Implementing Agency portal listed on pmkusum.mnre.gov.in",
+          "item_type": "other",
+          "is_mandatory": true
+        },
+        {
+          "title": "Submit solar pump or solar plant application through the official state portal",
+          "item_type": "application",
+          "is_mandatory": true
+        }
+      ]
+    },
+    {
+      "scheme_code": "IN-ENAM",
+      "scheme_name": "National Agriculture Market (e-NAM)",
+      "alt_names": [
+        "ई-नाम पोर्टल",
+        "राष्ट्रीय कृषी बाजार",
+        "राष्ट्रीय कृषि बाजार"
+      ],
+      "description": "Pan-India electronic trading portal networking existing APMC mandis to create a unified national market for agricultural commodities so farmers can discover transparent prices. (ई-नाम / शेतमाल विक्री)",
+      "department_name": "Ministry of Agriculture and Farmers Welfare",
+      "department_level": "central",
+      "state": null,
+      "government_level": "central",
+      "scheme_category": "Agriculture & Farmers",
+      "benefit_type": "market_access",
+      "benefit_amount": null,
+      "benefit_frequency": "other",
+      "official_info_url": "https://enam.gov.in/",
+      "application_portal_url": "https://enam.gov.in/web/",
+      "direct_form_url": null,
+      "helpline": "1800-270-0224",
+      "data_source": "Small Farmers Agribusiness Consortium / Ministry of Agriculture (enam.gov.in)",
+      "rules": [
+        {
+          "rule_name": "Farmer / Mandi Participant",
+          "rule_description": "Farmers, FPOs, traders, and buyers operating through e-NAM integrated mandis.",
+          "rule_type": "occupation",
+          "conditions": {
+            "is_farmer": true
+          }
+        }
+      ],
+      "documents": [
+        {
+          "document_type": "identity",
+          "document_name": "Aadhaar Card or Approved Photo ID",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "bank_details",
+          "document_name": "Bank Account Details / Passbook",
+          "is_mandatory": true
+        }
+      ],
+      "application_steps": [
+        {
+          "title": "Register online on enam.gov.in or at nearest e-NAM enabled APMC mandi",
+          "item_type": "application",
+          "is_mandatory": true
+        },
+        {
+          "title": "Complete KYC verification with mandi officials",
+          "item_type": "verification",
+          "is_mandatory": true
+        }
+      ]
+    },
+    {
+      "scheme_code": "IN-KCC",
+      "scheme_name": "Kisan Credit Card (KCC)",
+      "alt_names": [
+        "किसान क्रेडिट कार्ड",
+        "शेतकरी क्रेडिट कार्ड",
+        "Farm Loan KCC"
+      ],
+      "description": "Central agricultural credit scheme enabling eligible farmers, dairy farmers, and fishers to access timely, affordable short-term working capital credit for cultivation and allied activities. (किसान क्रेडिट कार्ड / शेती कर्ज)",
+      "department_name": "Ministry of Agriculture and Farmers Welfare",
+      "department_level": "central",
+      "state": null,
+      "government_level": "central",
+      "scheme_category": "Agriculture & Farmers",
+      "benefit_type": "credit_support",
+      "benefit_amount": null,
+      "benefit_frequency": "other",
+      "official_info_url": "https://www.myscheme.gov.in/schemes/kcc",
+      "application_portal_url": "https://www.jansamarth.in/",
+      "direct_form_url": null,
+      "helpline": null,
+      "data_source": "myScheme / JanSamarth Official Portal",
+      "rules": [
+        {
+          "rule_name": "Eligible Farmer",
+          "rule_description": "Owner cultivators, tenant farmers, oral lessees, sharecroppers, and SHGs/JLGs of farmers including animal husbandry and fisheries.",
+          "rule_type": "occupation",
+          "conditions": {
+            "is_farmer": true
+          }
+        }
+      ],
+      "documents": [
+        {
+          "document_type": "identity",
+          "document_name": "Identity Proof (Aadhaar / Voter ID / PAN)",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "address",
+          "document_name": "Address Proof",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "land_record",
+          "document_name": "Landholding Documents / Crop Details",
+          "is_mandatory": true
+        }
+      ],
+      "application_steps": [
+        {
+          "title": "Check eligibility via bank branch or JanSamarth portal",
+          "item_type": "other",
+          "is_mandatory": true
+        },
+        {
+          "title": "Submit KCC application with land and KYC documents at participating bank/CSC",
+          "item_type": "application",
+          "is_mandatory": true
+        }
+      ]
+    },
+    {
+      "scheme_code": "MH-NSMNY",
+      "scheme_name": "Namo Shetkari Mahasanman Nidhi Yojana (NSMNY)",
+      "alt_names": [
+        "नमो शेतकरी महासन्मान निधी योजना",
+        "नमो शेतकरी योजना"
+      ],
+      "description": "Maharashtra State Government scheme supplementing PM-KISAN by providing Rs. 6,000 per year in three installments to eligible landholding farmer families in Maharashtra. (नमो शेतकरी)",
+      "department_name": "Agriculture Department",
+      "department_level": "state",
+      "state": "Maharashtra",
+      "government_level": "state",
+      "scheme_category": "Agriculture & Farmers",
+      "benefit_type": "financial_assistance",
+      "benefit_amount": 6000,
+      "benefit_frequency": "yearly",
+      "official_info_url": "https://nsmny.mahait.org/",
+      "application_portal_url": "https://nsmny.mahait.org/",
+      "direct_form_url": null,
+      "helpline": null,
+      "data_source": "Agriculture Department, Government of Maharashtra (nsmny.mahait.org)",
+      "rules": [
+        {
+          "rule_name": "Maharashtra Farmer Resident",
+          "rule_description": "Beneficiaries registered under PM-KISAN and residing with eligible agricultural land in Maharashtra.",
+          "rule_type": "residence",
+          "conditions": {
+            "state": "Maharashtra",
+            "is_farmer": true
+          }
+        }
+      ],
+      "documents": [
+        {
+          "document_type": "identity",
+          "document_name": "Aadhaar Card linked with Bank Account",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "land_record",
+          "document_name": "Agricultural Land Record (7/12 Extract)",
+          "is_mandatory": true
+        }
+      ],
+      "application_steps": [
+        {
+          "title": "Ensure active PM-KISAN registration and Aadhaar e-KYC",
+          "item_type": "verification",
+          "is_mandatory": true
+        },
+        {
+          "title": "Check beneficiary status on nsmny.mahait.org",
+          "item_type": "follow_up",
+          "is_mandatory": true
+        }
+      ]
+    },
+    {
+      "scheme_code": "IN-PMMVY",
+      "scheme_name": "Pradhan Mantri Matru Vandana Yojana (PMMVY)",
+      "alt_names": [
+        "प्रधानमंत्री मातृ वंदना योजना",
+        "मातृ वंदना योजना",
+        "Maternity Benefit Scheme"
+      ],
+      "description": "Central maternity benefit scheme providing direct financial assistance to eligible pregnant women and lactating mothers for wage compensation and improved nutrition. (मातृत्व सहाय्य / गर्भवती महिला योजना)",
+      "department_name": "Ministry of Women and Child Development",
+      "department_level": "central",
+      "state": null,
+      "government_level": "central",
+      "scheme_category": "Women & Child Welfare",
+      "benefit_type": "financial_assistance",
+      "benefit_amount": 5000,
+      "benefit_frequency": "one_time",
+      "official_info_url": "https://pmmvy.wcd.gov.in/",
+      "application_portal_url": "https://pmmvy.wcd.gov.in/",
+      "direct_form_url": null,
+      "helpline": null,
+      "data_source": "Ministry of Women and Child Development (pmmvy.wcd.gov.in)",
+      "rules": [
+        {
+          "rule_name": "Eligible Women Beneficiary",
+          "rule_description": "Pregnant women and lactating mothers meeting socio-economic eligibility criteria under PMMVY 2.0 (excludes regular government/PSU employees).",
+          "rule_type": "category",
+          "conditions": {
+            "gender": "female"
+          }
+        }
+      ],
+      "documents": [
+        {
+          "document_type": "identity",
+          "document_name": "Aadhaar Card",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "bank_details",
+          "document_name": "Aadhaar-linked Bank or Post Office Account",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "medical",
+          "document_name": "MCP (Mother and Child Protection) Card",
+          "is_mandatory": true
+        }
+      ],
+      "application_steps": [
+        {
+          "title": "Register pregnancy at Anganwadi Centre / health facility",
+          "item_type": "other",
+          "is_mandatory": true
+        },
+        {
+          "title": "Submit PMMVY application via pmmvy.wcd.gov.in or Anganwadi worker",
+          "item_type": "application",
+          "is_mandatory": true
+        }
+      ]
+    },
+    {
+      "scheme_code": "IN-PMUY",
+      "scheme_name": "Pradhan Mantri Ujjwala Yojana (PMUY)",
+      "alt_names": [
+        "प्रधानमंत्री उज्ज्वला योजना",
+        "उज्ज्वला गॅस योजना",
+        "Free LPG Connection"
+      ],
+      "description": "Central scheme providing deposit-free LPG gas connections to adult women from eligible economically weaker households to promote clean cooking fuel. (उज्ज्वला गॅस / एलपीजी कनेक्शन)",
+      "department_name": "Ministry of Petroleum and Natural Gas",
+      "department_level": "central",
+      "state": null,
+      "government_level": "central",
+      "scheme_category": "Women & Child Welfare",
+      "benefit_type": "subsidy",
+      "benefit_amount": null,
+      "benefit_frequency": "one_time",
+      "official_info_url": "https://www.pmuy.gov.in/",
+      "application_portal_url": "https://www.pmuy.gov.in/",
+      "direct_form_url": null,
+      "helpline": "1800-266-6696",
+      "data_source": "Ministry of Petroleum and Natural Gas (pmuy.gov.in)",
+      "rules": [
+        {
+          "rule_name": "Adult Woman Applicant",
+          "rule_description": "Adult woman (18+ years) belonging to an eligible poor household without an existing LPG connection in the household.",
+          "rule_type": "age",
+          "conditions": {
+            "gender": "female",
+            "min_age": 18
+          }
+        }
+      ],
+      "documents": [
+        {
+          "document_type": "identity",
+          "document_name": "Aadhaar Card (KYC)",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "address",
+          "document_name": "Ration Card / Proof of Address",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "bank_details",
+          "document_name": "Bank Account Number & IFSC",
+          "is_mandatory": true
+        }
+      ],
+      "application_steps": [
+        {
+          "title": "Apply online through pmuy.gov.in or visit nearest LPG distributor",
+          "item_type": "application",
+          "is_mandatory": true
+        },
+        {
+          "title": "Complete e-KYC and household verification with distributor",
+          "item_type": "verification",
+          "is_mandatory": true
+        }
+      ]
+    },
+    {
+      "scheme_code": "IN-SSY",
+      "scheme_name": "Sukanya Samriddhi Yojana (SSY)",
+      "alt_names": [
+        "सुकन्या समृद्धि योजना",
+        "सुकन्या समृद्धी योजना",
+        "Girl Child Savings Scheme"
+      ],
+      "description": "Central small-savings scheme under Beti Bachao Beti Padhao allowing parents or legal guardians to open a high-interest savings account for a girl child's future education and marriage. (सुकन्या समृद्धी / बालिका बचत)",
+      "department_name": "Ministry of Finance",
+      "department_level": "central",
+      "state": null,
+      "government_level": "central",
+      "scheme_category": "Girl Child & Education",
+      "benefit_type": "savings",
+      "benefit_amount": null,
+      "benefit_frequency": "other",
+      "official_info_url": "https://www.myscheme.gov.in/schemes/ssy",
+      "application_portal_url": "https://www.indiapost.gov.in/",
+      "direct_form_url": null,
+      "helpline": null,
+      "data_source": "National Savings Institute / India Post (nsiindia.gov.in)",
+      "rules": [
+        {
+          "rule_name": "Girl Child Age Limit",
+          "rule_description": "Account can be opened by parents/legal guardian in the name of a girl child below 10 years of age.",
+          "rule_type": "age",
+          "conditions": {
+            "gender": "female",
+            "max_age": 10
+          }
+        }
+      ],
+      "documents": [
+        {
+          "document_type": "birth_certificate",
+          "document_name": "Birth Certificate of Girl Child",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "identity",
+          "document_name": "Identity Proof of Parent/Guardian",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "address",
+          "document_name": "Address Proof of Parent/Guardian",
+          "is_mandatory": true
+        }
+      ],
+      "application_steps": [
+        {
+          "title": "Visit nearest Post Office or authorized bank branch",
+          "item_type": "other",
+          "is_mandatory": true
+        },
+        {
+          "title": "Submit SSY account opening form with birth certificate and KYC",
+          "item_type": "application",
+          "is_mandatory": true
+        }
+      ]
+    },
+    {
+      "scheme_code": "IN-NSP",
+      "scheme_name": "National Scholarship Portal (NSP) — Central Scholarships",
+      "alt_names": [
+        "राष्ट्रीय छात्रवृत्ति पोर्टल",
+        "शिष्यवृत्ती योजना",
+        "Central Student Scholarship"
+      ],
+      "description": "One-stop Government of India portal for applying to Central and UGC/AICTE pre-matric, post-matric, and merit-cum-means student scholarships with direct benefit transfer. (शिष्यवृत्ती / छात्रवृत्ति / विद्यार्थी योजना)",
+      "department_name": "Ministry of Electronics and Information Technology",
+      "department_level": "central",
+      "state": null,
+      "government_level": "central",
+      "scheme_category": "Education & Scholarships",
+      "benefit_type": "scholarship",
+      "benefit_amount": null,
+      "benefit_frequency": "yearly",
+      "official_info_url": "https://scholarships.gov.in/home",
+      "application_portal_url": "https://scholarships.gov.in/Students",
+      "direct_form_url": null,
+      "helpline": "0120-6619540",
+      "data_source": "National Scholarship Portal (scholarships.gov.in)",
+      "rules": [
+        {
+          "rule_name": "Student Enrollment",
+          "rule_description": "Students enrolled in recognized schools, colleges, or universities meeting specific scholarship scheme income, merit, and category criteria.",
+          "rule_type": "occupation",
+          "conditions": {
+            "occupation": "student"
+          }
+        }
+      ],
+      "documents": [
+        {
+          "document_type": "identity",
+          "document_name": "Aadhaar Card (for OTR)",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "education",
+          "document_name": "Previous Year Marksheet & Bonafide Certificate",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "income_certificate",
+          "document_name": "Family Income Certificate",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "bank_details",
+          "document_name": "Bank Passbook",
+          "is_mandatory": true
+        }
+      ],
+      "application_steps": [
+        {
+          "title": "Complete One Time Registration (OTR) on scholarships.gov.in",
+          "item_type": "application",
+          "is_mandatory": true
+        },
+        {
+          "title": "Select eligible scholarship scheme and submit academic documents",
+          "item_type": "document",
+          "is_mandatory": true
+        },
+        {
+          "title": "Institute verifies application online",
+          "item_type": "verification",
+          "is_mandatory": true
+        }
+      ]
+    },
+    {
+      "scheme_code": "MH-MAHADBT",
+      "scheme_name": "MahaDBT Post-Matric & Education Scholarships (Maharashtra)",
+      "alt_names": [
+        "महाडीबीटी शिष्यवृत्ती योजना",
+        "महाराष्ट्र छात्रवृत्ति",
+        "Aaple Sarkar DBT Scholarship"
+      ],
+      "description": "Government of Maharashtra unified DBT portal offering post-matric scholarships, tuition fee reimbursement, and hostel allowances for eligible students in Maharashtra. (महाडीबीटी / शिष्यवृत्ती / शिक्षण मदत)",
+      "department_name": "Social Justice and Special Assistance Department",
+      "department_level": "state",
+      "state": "Maharashtra",
+      "government_level": "state",
+      "scheme_category": "Education & Scholarships",
+      "benefit_type": "scholarship",
+      "benefit_amount": null,
+      "benefit_frequency": "yearly",
+      "official_info_url": "https://mahadbt.maharashtra.gov.in/",
+      "application_portal_url": "https://mahadbt.maharashtra.gov.in/",
+      "direct_form_url": null,
+      "helpline": "022-49150800",
+      "data_source": "Government of Maharashtra MahaDBT Portal (mahadbt.maharashtra.gov.in)",
+      "rules": [
+        {
+          "rule_name": "Maharashtra Student Residence",
+          "rule_description": "Domiciled students of Maharashtra enrolled in recognized post-matric courses meeting respective department income/category rules.",
+          "rule_type": "residence",
+          "conditions": {
+            "state": "Maharashtra",
+            "occupation": "student"
+          }
+        }
+      ],
+      "documents": [
+        {
+          "document_type": "identity",
+          "document_name": "Aadhaar Card",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "domicile",
+          "document_name": "Maharashtra Domicile Certificate",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "income_certificate",
+          "document_name": "Annual Family Income Certificate",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "education",
+          "document_name": "Admission Receipt & Previous Marksheet",
+          "is_mandatory": true
+        }
+      ],
+      "application_steps": [
+        {
+          "title": "Create applicant profile on mahadbt.maharashtra.gov.in",
+          "item_type": "application",
+          "is_mandatory": true
+        },
+        {
+          "title": "Complete Aadhaar seeding with bank account",
+          "item_type": "verification",
+          "is_mandatory": true
+        },
+        {
+          "title": "Apply for matching department scholarship before deadline",
+          "item_type": "application",
+          "is_mandatory": true
+        }
+      ]
+    },
+    {
+      "scheme_code": "IN-PMAY-G",
+      "scheme_name": "Pradhan Mantri Awaas Yojana – Gramin (PMAY-G)",
+      "alt_names": [
+        "प्रधानमंत्री आवास योजना ग्रामीण",
+        "घरकुल योजना",
+        "Rural Housing Scheme"
+      ],
+      "description": "Central rural housing scheme providing financial assistance to homeless rural households and families living in kutcha or dilapidated houses to construct a pucca house with basic amenities. (घरकुल / आवास योजना / घर बांधण्यासाठी मदत)",
+      "department_name": "Ministry of Rural Development",
+      "department_level": "central",
+      "state": null,
+      "government_level": "central",
+      "scheme_category": "Housing & Shelter",
+      "benefit_type": "financial_assistance",
+      "benefit_amount": 120000,
+      "benefit_frequency": "one_time",
+      "official_info_url": "https://www.myscheme.gov.in/schemes/pmay-g",
+      "application_portal_url": "https://pmayg.dord.gov.in/",
+      "direct_form_url": null,
+      "helpline": null,
+      "data_source": "Ministry of Rural Development (pmayg.nic.in)",
+      "rules": [
+        {
+          "rule_name": "Rural Housing Beneficiary List",
+          "rule_description": "Rural households identified as houseless or living in zero/one/two-room kutcha houses as verified via SECC/Awaas+ and Gram Sabha.",
+          "rule_type": "residence",
+          "conditions": {}
+        }
+      ],
+      "documents": [
+        {
+          "document_type": "identity",
+          "document_name": "Aadhaar Card",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "bank_details",
+          "document_name": "Bank Account Details",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "employment",
+          "document_name": "MGNREGA Job Card (if available)",
+          "is_mandatory": false
+        }
+      ],
+      "application_steps": [
+        {
+          "title": "Check beneficiary inclusion through Gram Panchayat / Awaas+ survey",
+          "item_type": "verification",
+          "is_mandatory": true
+        },
+        {
+          "title": "Submit KYC and bank details to Block/Gram Panchayat office",
+          "item_type": "document",
+          "is_mandatory": true
+        },
+        {
+          "title": "Track sanctioned installments on pmayg.nic.in",
+          "item_type": "follow_up",
+          "is_mandatory": true
+        }
+      ]
+    },
+    {
+      "scheme_code": "MH-RAMAI-AWAS",
+      "scheme_name": "Ramai Awas Yojana (Maharashtra)",
+      "alt_names": [
+        "रमाई आवास योजना",
+        "रमाई घरकुल योजना",
+        "SC Housing Scheme Maharashtra"
+      ],
+      "description": "Maharashtra State Government housing scheme providing financial assistance to eligible Scheduled Caste (SC) and Neo-Buddhist families for constructing or upgrading pucca houses. (रमाई घरकुल / आवास मदत)",
+      "department_name": "Social Justice and Special Assistance Department",
+      "department_level": "state",
+      "state": "Maharashtra",
+      "government_level": "state",
+      "scheme_category": "Housing & Shelter",
+      "benefit_type": "financial_assistance",
+      "benefit_amount": null,
+      "benefit_frequency": "one_time",
+      "official_info_url": "https://mahaawaas.org/",
+      "application_portal_url": "https://mahaawaas.org/",
+      "direct_form_url": null,
+      "helpline": null,
+      "data_source": "State Management Cell - Rural Housing Maharashtra (mahaawaas.org)",
+      "rules": [
+        {
+          "rule_name": "Maharashtra SC/Neo-Buddhist Residence",
+          "rule_description": "Eligible Scheduled Caste and Neo-Buddhist families residing in Maharashtra without a pucca house.",
+          "rule_type": "residence",
+          "conditions": {
+            "state": "Maharashtra"
+          }
+        }
+      ],
+      "documents": [
+        {
+          "document_type": "identity",
+          "document_name": "Aadhaar Card",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "caste_certificate",
+          "document_name": "Caste Certificate",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "income_certificate",
+          "document_name": "Income Certificate",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "residence",
+          "document_name": "Residence / Domicile Proof",
+          "is_mandatory": true
+        }
+      ],
+      "application_steps": [
+        {
+          "title": "Apply through Gram Panchayat / Panchayat Samiti or municipal office",
+          "item_type": "application",
+          "is_mandatory": true
+        },
+        {
+          "title": "Await Gram Sabha and district-level verification",
+          "item_type": "verification",
+          "is_mandatory": true
+        }
+      ]
+    },
+    {
+      "scheme_code": "IN-PMJAY",
+      "scheme_name": "Ayushman Bharat – Pradhan Mantri Jan Arogya Yojana (AB-PMJAY)",
+      "alt_names": [
+        "आयुष्मान भारत योजना",
+        "प्रधानमंत्री जन आरोग्य योजना",
+        "Ayushman Card"
+      ],
+      "description": "Central health assurance scheme offering cashless secondary and tertiary hospitalization coverage up to Rs. 5 lakh per eligible family per year at empanelled hospitals. (आरोग्य विमा / मोफत उपचार / आयुष्मान कार्ड)",
+      "department_name": "Ministry of Health and Family Welfare",
+      "department_level": "central",
+      "state": null,
+      "government_level": "central",
+      "scheme_category": "Healthcare & Medical",
+      "benefit_type": "health_insurance",
+      "benefit_amount": 500000,
+      "benefit_frequency": "yearly",
+      "official_info_url": "https://www.myscheme.gov.in/schemes/ab-pmjay",
+      "application_portal_url": "https://beneficiary.nha.gov.in/",
+      "direct_form_url": null,
+      "helpline": "14555",
+      "data_source": "National Health Authority (pmjay.gov.in / beneficiary.nha.gov.in)",
+      "rules": [
+        {
+          "rule_name": "Eligible Household List",
+          "rule_description": "Covers eligible poor/vulnerable families identified under SECC/state convergence and senior citizens aged 70+ as per notified guidelines.",
+          "rule_type": "category",
+          "conditions": {}
+        }
+      ],
+      "documents": [
+        {
+          "document_type": "identity",
+          "document_name": "Aadhaar Card",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "address",
+          "document_name": "Ration Card / Family ID",
+          "is_mandatory": true
+        }
+      ],
+      "application_steps": [
+        {
+          "title": "Check eligibility on beneficiary.nha.gov.in",
+          "item_type": "verification",
+          "is_mandatory": true
+        },
+        {
+          "title": "Complete e-KYC to generate Ayushman Card",
+          "item_type": "application",
+          "is_mandatory": true
+        }
+      ]
+    },
+    {
+      "scheme_code": "MH-MJPJAY",
+      "scheme_name": "Mahatma Jyotirao Phule Jan Arogya Yojana (MJPJAY)",
+      "alt_names": [
+        "महात्मा ज्योतिराव फुले जन आरोग्य योजना",
+        "जीवनदायी आरोग्य योजना",
+        "Maharashtra Health Insurance"
+      ],
+      "description": "Maharashtra State Government health insurance scheme providing cashless medical treatment and surgical care at empanelled hospitals for eligible families in Maharashtra. (आरोग्य योजना / मोफत उपचार महाराष्ट्र)",
+      "department_name": "Public Health Department",
+      "department_level": "state",
+      "state": "Maharashtra",
+      "government_level": "state",
+      "scheme_category": "Healthcare & Medical",
+      "benefit_type": "health_insurance",
+      "benefit_amount": 500000,
+      "benefit_frequency": "yearly",
+      "official_info_url": "https://www.myscheme.gov.in/schemes/mjpjay",
+      "application_portal_url": "https://www.myscheme.gov.in/schemes/mjpjay",
+      "direct_form_url": null,
+      "helpline": "155388 / 1800-233-2200",
+      "data_source": "State Health Assurance Society, Maharashtra (jeevandayee.gov.in)",
+      "rules": [
+        {
+          "rule_name": "Maharashtra Resident Family",
+          "rule_description": "Eligible families holding valid Maharashtra ration card/domicile as covered under integrated MJPJAY-AB PMJAY guidelines.",
+          "rule_type": "residence",
+          "conditions": {
+            "state": "Maharashtra"
+          }
+        }
+      ],
+      "documents": [
+        {
+          "document_type": "identity",
+          "document_name": "Aadhaar Card / Photo ID",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "address",
+          "document_name": "Valid Maharashtra Ration Card",
+          "is_mandatory": true
+        }
+      ],
+      "application_steps": [
+        {
+          "title": "Verify empanelled hospital list on jeevandayee.gov.in",
+          "item_type": "other",
+          "is_mandatory": true
+        },
+        {
+          "title": "Contact Arogyamitra desk at the empanelled hospital for pre-authorization",
+          "item_type": "application",
+          "is_mandatory": true
+        }
+      ]
+    },
+    {
+      "scheme_code": "IN-MGNREGA",
+      "scheme_name": "Mahatma Gandhi National Rural Employment Guarantee Act (MGNREGA)",
+      "alt_names": [
+        "मनरेगा योजना",
+        "महात्मा गांधी राष्ट्रीय ग्रामीण रोजगार हमी योजना",
+        "Rural Job Guarantee"
+      ],
+      "description": "Central rural livelihood law guaranteeing at least 100 days of wage employment per financial year to every rural household whose adult members volunteer for unskilled manual work. (रोजगार हमी / मनरेगा / मजुरी काम)",
+      "department_name": "Ministry of Rural Development",
+      "department_level": "central",
+      "state": null,
+      "government_level": "central",
+      "scheme_category": "Employment & Livelihood",
+      "benefit_type": "wage_employment",
+      "benefit_amount": null,
+      "benefit_frequency": "other",
+      "official_info_url": "https://www.myscheme.gov.in/schemes/mgnrega",
+      "application_portal_url": "https://nrega.dord.gov.in/",
+      "direct_form_url": null,
+      "helpline": null,
+      "data_source": "Ministry of Rural Development (nrega.nic.in)",
+      "rules": [
+        {
+          "rule_name": "Adult Rural Household Member",
+          "rule_description": "Adult members (18+ years) of a rural household willing to perform unskilled manual labour.",
+          "rule_type": "age",
+          "conditions": {
+            "min_age": 18
+          }
+        }
+      ],
+      "documents": [
+        {
+          "document_type": "identity",
+          "document_name": "Aadhaar Card / Photo ID",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "address",
+          "document_name": "Rural Household Address Proof",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "bank_details",
+          "document_name": "Bank or Post Office Passbook",
+          "is_mandatory": true
+        }
+      ],
+      "application_steps": [
+        {
+          "title": "Apply for a Job Card at the local Gram Panchayat",
+          "item_type": "application",
+          "is_mandatory": true
+        },
+        {
+          "title": "Submit written demand for work to Gram Panchayat",
+          "item_type": "follow_up",
+          "is_mandatory": true
+        }
+      ]
+    },
+    {
+      "scheme_code": "IN-ESHRAM",
+      "scheme_name": "e-Shram Portal (National Database of Unorganised Workers)",
+      "alt_names": [
+        "ई-श्रम कार्ड",
+        "असंघटित कामगार नोंदणी",
+        "Unorganised Worker Card"
+      ],
+      "description": "Central portal registering unorganised sector workers (agricultural labourers, construction workers, domestic workers, street vendors, gig workers) for a Universal Account Number (UAN) and linkage to social security benefits. (ई-श्रम / कामगार कार्ड / मजदूर)",
+      "department_name": "Ministry of Labour and Employment",
+      "department_level": "central",
+      "state": null,
+      "government_level": "central",
+      "scheme_category": "Employment & Workers",
+      "benefit_type": "social_security",
+      "benefit_amount": null,
+      "benefit_frequency": "other",
+      "official_info_url": "https://www.myscheme.gov.in/schemes/e-shram",
+      "application_portal_url": "https://register.eshram.gov.in/",
+      "direct_form_url": "https://register.eshram.gov.in/",
+      "helpline": "14434",
+      "data_source": "Ministry of Labour and Employment (eshram.gov.in)",
+      "rules": [
+        {
+          "rule_name": "Worker Age Range",
+          "rule_description": "Unorganised workers aged 16 to 59 years who are not members of EPFO/ESIC and not income-tax payers.",
+          "rule_type": "age",
+          "conditions": {
+            "min_age": 16,
+            "max_age": 59
+          }
+        }
+      ],
+      "documents": [
+        {
+          "document_type": "identity",
+          "document_name": "Aadhaar Card linked with Mobile Number",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "bank_details",
+          "document_name": "Bank Account Details",
+          "is_mandatory": true
+        }
+      ],
+      "application_steps": [
+        {
+          "title": "Self-register on register.eshram.gov.in or visit CSC",
+          "item_type": "application",
+          "is_mandatory": true
+        },
+        {
+          "title": "Verify Aadhaar via OTP and download e-Shram UAN card",
+          "item_type": "verification",
+          "is_mandatory": true
+        }
+      ]
+    },
+    {
+      "scheme_code": "IN-PM-VISHWAKARMA",
+      "scheme_name": "PM Vishwakarma Scheme",
+      "alt_names": [
+        "पीएम विश्वकर्मा योजना",
+        "विश्वकर्मा कौशल सन्मान",
+        "Traditional Artisans Scheme"
+      ],
+      "description": "Central scheme supporting traditional artisans and craftspeople across 18 trades with PM Vishwakarma recognition certificate, skill training, toolkit incentive, and collateral-free enterprise credit. (विश्वकर्मा / कारागीर / व्यवसाय कर्ज)",
+      "department_name": "Ministry of Micro, Small and Medium Enterprises",
+      "department_level": "central",
+      "state": null,
+      "government_level": "central",
+      "scheme_category": "Employment & Entrepreneurship",
+      "benefit_type": "skill_and_credit",
+      "benefit_amount": null,
+      "benefit_frequency": "other",
+      "official_info_url": "https://pmvishwakarma.gov.in/",
+      "application_portal_url": "https://pmvishwakarma.gov.in/",
+      "direct_form_url": null,
+      "helpline": "1800-267-7777",
+      "data_source": "Ministry of MSME (pmvishwakarma.gov.in)",
+      "rules": [
+        {
+          "rule_name": "Traditional Artisan Age",
+          "rule_description": "Self-employed artisan/craftsperson aged 18+ working with hands and tools in one of 18 notified traditional trades.",
+          "rule_type": "age",
+          "conditions": {
+            "min_age": 18
+          }
+        }
+      ],
+      "documents": [
+        {
+          "document_type": "identity",
+          "document_name": "Aadhaar Card",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "bank_details",
+          "document_name": "Bank Account Details",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "address",
+          "document_name": "Ration Card (if available)",
+          "is_mandatory": false
+        }
+      ],
+      "application_steps": [
+        {
+          "title": "Register via nearest CSC on pmvishwakarma.gov.in",
+          "item_type": "application",
+          "is_mandatory": true
+        },
+        {
+          "title": "Complete Gram Panchayat/ULB and district verification",
+          "item_type": "verification",
+          "is_mandatory": true
+        }
+      ]
+    },
+    {
+      "scheme_code": "IN-PM-SVANIDHI",
+      "scheme_name": "PM Street Vendor's AtmaNirbhar Nidhi (PM SVANidhi)",
+      "alt_names": [
+        "पीएम स्वनिधी योजना",
+        "पथविक्रेता कर्ज योजना",
+        "Street Vendor Loan"
+      ],
+      "description": "Central micro-credit scheme helping street vendors access collateral-free working capital loans with interest subsidy and digital-transaction incentives. (पथविक्रेता / छोटा व्यवसाय कर्ज)",
+      "department_name": "Ministry of Housing and Urban Affairs",
+      "department_level": "central",
+      "state": null,
+      "government_level": "central",
+      "scheme_category": "Employment & Entrepreneurship",
+      "benefit_type": "credit_support",
+      "benefit_amount": null,
+      "benefit_frequency": "other",
+      "official_info_url": "https://pmsvanidhi.mohua.gov.in/",
+      "application_portal_url": "https://pmsvanidhi.mohua.gov.in/",
+      "direct_form_url": null,
+      "helpline": "1800-11-1979",
+      "data_source": "Ministry of Housing and Urban Affairs (pmsvanidhi.mohua.gov.in)",
+      "rules": [
+        {
+          "rule_name": "Street Vendor Occupation",
+          "rule_description": "Eligible street vendors engaged in vending in urban/semi-urban areas with Certificate of Vending or Letter of Recommendation.",
+          "rule_type": "occupation",
+          "conditions": {
+            "occupation": "business"
+          }
+        }
+      ],
+      "documents": [
+        {
+          "document_type": "identity",
+          "document_name": "Aadhaar Card",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "occupation",
+          "document_name": "Certificate of Vending / Letter of Recommendation",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "bank_details",
+          "document_name": "Bank Account Details",
+          "is_mandatory": true
+        }
+      ],
+      "application_steps": [
+        {
+          "title": "Check vendor status and apply on pmsvanidhi.mohua.gov.in",
+          "item_type": "application",
+          "is_mandatory": true
+        },
+        {
+          "title": "Complete lender KYC and digital sanction",
+          "item_type": "verification",
+          "is_mandatory": true
+        }
+      ]
+    },
+    {
+      "scheme_code": "IN-PMMY",
+      "scheme_name": "Pradhan Mantri Mudra Yojana (PMMY)",
+      "alt_names": [
+        "प्रधानमंत्री मुद्रा योजना",
+        "मुद्रा लोन",
+        "Mudra Business Loan"
+      ],
+      "description": "Central credit scheme offering collateral-free institutional loans (Shishu, Kishore, Tarun) through banks, NBFCs, and MFIs for non-corporate, non-farm small/micro enterprises. (मुद्रा कर्ज / व्यवसाय लोन)",
+      "department_name": "Ministry of Finance",
+      "department_level": "central",
+      "state": null,
+      "government_level": "central",
+      "scheme_category": "Employment & Entrepreneurship",
+      "benefit_type": "credit_support",
+      "benefit_amount": null,
+      "benefit_frequency": "other",
+      "official_info_url": "https://www.myscheme.gov.in/schemes/pmmy",
+      "application_portal_url": "https://www.jansamarth.in/",
+      "direct_form_url": null,
+      "helpline": null,
+      "data_source": "MUDRA / JanSamarth Official Portal (mudra.org.in)",
+      "rules": [
+        {
+          "rule_name": "Micro-Enterprise Eligibility",
+          "rule_description": "Indian citizens with a business plan for income-generating non-farm micro/small enterprise activities.",
+          "rule_type": "occupation",
+          "conditions": {
+            "occupation": "business"
+          }
+        }
+      ],
+      "documents": [
+        {
+          "document_type": "identity",
+          "document_name": "Identity Proof (Aadhaar / Voter ID / PAN)",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "address",
+          "document_name": "Address Proof",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "business",
+          "document_name": "Business Proposal / Quotation for Equipment",
+          "is_mandatory": true
+        }
+      ],
+      "application_steps": [
+        {
+          "title": "Check eligibility and apply via JanSamarth portal or bank branch",
+          "item_type": "application",
+          "is_mandatory": true
+        },
+        {
+          "title": "Submit business plan and KYC documents for lender appraisal",
+          "item_type": "verification",
+          "is_mandatory": true
+        }
+      ]
+    },
+    {
+      "scheme_code": "IN-PMEGP",
+      "scheme_name": "Prime Minister's Employment Generation Programme (PMEGP)",
+      "alt_names": [
+        "पीएमईजीपी योजना",
+        "पंतप्रधान रोजगार निर्मिती कार्यक्रम",
+        "Self Employment Subsidy Loan"
+      ],
+      "description": "Central credit-linked subsidy scheme implemented by KVIC enabling individuals and entrepreneurs to set up new micro-enterprises in manufacturing and service sectors in rural and urban areas. (स्वयंरोजगार / उद्योग अनुदान / रोजगार निर्मिती)",
+      "department_name": "Ministry of Micro, Small and Medium Enterprises",
+      "department_level": "central",
+      "state": null,
+      "government_level": "central",
+      "scheme_category": "Employment & Entrepreneurship",
+      "benefit_type": "subsidy",
+      "benefit_amount": null,
+      "benefit_frequency": "one_time",
+      "official_info_url": "https://www.myscheme.gov.in/schemes/pmegp",
+      "application_portal_url": "https://pmegp.msme.gov.in/Home/HomePage",
+      "direct_form_url": null,
+      "helpline": null,
+      "data_source": "Khadi and Village Industries Commission (kviconline.gov.in)",
+      "rules": [
+        {
+          "rule_name": "Minimum Applicant Age",
+          "rule_description": "Individuals aged 18+ years setting up a new micro-enterprise project (specific education criteria apply for larger projects).",
+          "rule_type": "age",
+          "conditions": {
+            "min_age": 18
+          }
+        }
+      ],
+      "documents": [
+        {
+          "document_type": "identity",
+          "document_name": "Aadhaar Card",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "education",
+          "document_name": "Educational Qualification Certificate",
+          "is_mandatory": false
+        },
+        {
+          "document_type": "business",
+          "document_name": "Detailed Project Report",
+          "is_mandatory": true
+        }
+      ],
+      "application_steps": [
+        {
+          "title": "Fill online application on KVIC PMEGP e-portal",
+          "item_type": "application",
+          "is_mandatory": true
+        },
+        {
+          "title": "Complete agency scrutiny and bank loan sanction",
+          "item_type": "verification",
+          "is_mandatory": true
+        }
+      ]
+    },
+    {
+      "scheme_code": "IN-SKILL-INDIA",
+      "scheme_name": "Skill India Digital Hub (SIDH) — Free Skill Training & Courses",
+      "alt_names": [
+        "स्किल इंडिया डिजिटल",
+        "कौशल्य विकास योजना",
+        "कौशल विकास प्रशिक्षण"
+      ],
+      "description": "Official Government of India digital platform uniting skill development courses, apprenticeship opportunities, employment exchange, and verified digital skill credentials for youth and workers. (कौशल्य विकास / प्रशिक्षण / रोजगार)",
+      "department_name": "Ministry of Skill Development and Entrepreneurship",
+      "department_level": "central",
+      "state": null,
+      "government_level": "central",
+      "scheme_category": "Employment & Skill Development",
+      "benefit_type": "training",
+      "benefit_amount": null,
+      "benefit_frequency": "other",
+      "official_info_url": "https://www.skillindiadigital.gov.in/",
+      "application_portal_url": "https://www.skillindiadigital.gov.in/",
+      "direct_form_url": null,
+      "helpline": null,
+      "data_source": "Ministry of Skill Development and Entrepreneurship (skillindiadigital.gov.in)",
+      "rules": [
+        {
+          "rule_name": "General Citizen Access",
+          "rule_description": "Open to Indian youth, students, and job seekers looking for skilling, reskilling, and apprenticeship programs.",
+          "rule_type": "other",
+          "conditions": {}
+        }
+      ],
+      "documents": [
+        {
+          "document_type": "identity",
+          "document_name": "Aadhaar Card / Mobile Number for Registration",
+          "is_mandatory": true
+        }
+      ],
+      "application_steps": [
+        {
+          "title": "Register on skillindiadigital.gov.in with mobile OTP",
+          "item_type": "application",
+          "is_mandatory": true
+        },
+        {
+          "title": "Enroll in free online/offline skill course or apprenticeship",
+          "item_type": "other",
+          "is_mandatory": true
+        }
+      ]
+    },
+    {
+      "scheme_code": "IN-APY",
+      "scheme_name": "Atal Pension Yojana (APY)",
+      "alt_names": [
+        "अटल पेंशन योजना",
+        "अटल पेन्शन योजना",
+        "Old Age Pension Scheme"
+      ],
+      "description": "Central voluntary pension scheme aimed primarily at unorganised sector workers guaranteeing a fixed monthly pension (Rs. 1,000 to Rs. 5,000) after age 60 based on contribution. (पेन्शन / पेंशन / वृद्धापकाळ)",
+      "department_name": "Ministry of Finance",
+      "department_level": "central",
+      "state": null,
+      "government_level": "central",
+      "scheme_category": "Pension & Social Security",
+      "benefit_type": "pension",
+      "benefit_amount": null,
+      "benefit_frequency": "monthly",
+      "official_info_url": "https://www.myscheme.gov.in/schemes/apy",
+      "application_portal_url": "https://www.npscra.proteantech.in/",
+      "direct_form_url": null,
+      "helpline": "1800-110-069",
+      "data_source": "PFRDA / Protean CRA (npscra.nsdl.co.in)",
+      "rules": [
+        {
+          "rule_name": "Enrollment Age 18-40",
+          "rule_description": "Indian citizens aged 18 to 40 years with a savings bank or post office account; income-tax payers are excluded per notified rules.",
+          "rule_type": "age",
+          "conditions": {
+            "min_age": 18,
+            "max_age": 40
+          }
+        }
+      ],
+      "documents": [
+        {
+          "document_type": "identity",
+          "document_name": "Aadhaar Card",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "bank_details",
+          "document_name": "Savings Bank / Post Office Account",
+          "is_mandatory": true
+        }
+      ],
+      "application_steps": [
+        {
+          "title": "Submit APY enrollment form at your bank/post office or via net banking",
+          "item_type": "application",
+          "is_mandatory": true
+        },
+        {
+          "title": "Choose desired monthly pension slab and auto-debit frequency",
+          "item_type": "other",
+          "is_mandatory": true
+        }
+      ]
+    },
+    {
+      "scheme_code": "IN-PM-SYM",
+      "scheme_name": "Pradhan Mantri Shram Yogi Maan-dhan (PM-SYM)",
+      "alt_names": [
+        "प्रधानमंत्री श्रम योगी मानधन योजना",
+        "कामगार पेन्शन योजना"
+      ],
+      "description": "Central voluntary contributory pension scheme providing unorganised workers a minimum assured pension of Rs. 3,000 per month after attaining 60 years of age. (कामगार पेन्शन / मानधन / वृद्ध सहाय्य)",
+      "department_name": "Ministry of Labour and Employment",
+      "department_level": "central",
+      "state": null,
+      "government_level": "central",
+      "scheme_category": "Pension & Social Security",
+      "benefit_type": "pension",
+      "benefit_amount": 3000,
+      "benefit_frequency": "monthly",
+      "official_info_url": "https://maandhan.in/",
+      "application_portal_url": "https://maandhan.in/",
+      "direct_form_url": null,
+      "helpline": "1800-267-6888",
+      "data_source": "Ministry of Labour and Employment (maandhan.in)",
+      "rules": [
+        {
+          "rule_name": "Worker Age 18-40 & Income Limit",
+          "rule_description": "Unorganised workers aged 18–40 years with monthly income of Rs. 15,000 or less (not covered under EPFO/ESIC/NPS).",
+          "rule_type": "age",
+          "conditions": {
+            "min_age": 18,
+            "max_age": 40,
+            "max_income": 180000
+          }
+        }
+      ],
+      "documents": [
+        {
+          "document_type": "identity",
+          "document_name": "Aadhaar Card",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "bank_details",
+          "document_name": "Savings Bank Account / Jan Dhan Account with IFSC",
+          "is_mandatory": true
+        }
+      ],
+      "application_steps": [
+        {
+          "title": "Enroll online at maandhan.in or nearest CSC",
+          "item_type": "application",
+          "is_mandatory": true
+        },
+        {
+          "title": "Complete auto-debit mandate for monthly contribution",
+          "item_type": "other",
+          "is_mandatory": true
+        }
+      ]
+    },
+    {
+      "scheme_code": "IN-NSAP",
+      "scheme_name": "National Social Assistance Programme (NSAP — Old Age, Widow & Disability Pensions)",
+      "alt_names": [
+        "राष्ट्रीय सामाजिक सहाय्य कार्यक्रम",
+        "वृद्धापकाळ पेन्शन",
+        "विधवा पेन्शन"
+      ],
+      "description": "Central social assistance programme providing non-contributory monthly pensions to eligible BPL elderly citizens (IGNOAPS), widows (IGNWPS), and persons with severe disabilities (IGNDPS). (ज्येष्ठ नागरिक / वृद्ध / विधवा पेन्शन)",
+      "department_name": "Ministry of Rural Development",
+      "department_level": "central",
+      "state": null,
+      "government_level": "central",
+      "scheme_category": "Pension & Social Security",
+      "benefit_type": "pension",
+      "benefit_amount": null,
+      "benefit_frequency": "monthly",
+      "official_info_url": "https://www.myscheme.gov.in/schemes/ignoaps",
+      "application_portal_url": "https://nsap.dord.gov.in/",
+      "direct_form_url": null,
+      "helpline": null,
+      "data_source": "Ministry of Rural Development (nsap.nic.in)",
+      "rules": [
+        {
+          "rule_name": "BPL Elderly / Widow / Disability",
+          "rule_description": "Covers BPL households including senior citizens aged 60+, widows, and persons with severe disabilities as verified by state authorities.",
+          "rule_type": "category",
+          "conditions": {}
+        }
+      ],
+      "documents": [
+        {
+          "document_type": "identity",
+          "document_name": "Aadhaar Card / Age Proof",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "income_certificate",
+          "document_name": "BPL Card / Income Certificate",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "bank_details",
+          "document_name": "Bank / Post Office Passbook",
+          "is_mandatory": true
+        }
+      ],
+      "application_steps": [
+        {
+          "title": "Apply through Gram Panchayat / Tehsil / Social Welfare office",
+          "item_type": "application",
+          "is_mandatory": true
+        },
+        {
+          "title": "Track sanction status on nsap.nic.in or state portal",
+          "item_type": "follow_up",
+          "is_mandatory": true
+        }
+      ]
+    },
+    {
+      "scheme_code": "MH-SGNAY",
+      "scheme_name": "Sanjay Gandhi Niradhar Anudan Yojana (Maharashtra)",
+      "alt_names": [
+        "संजय गांधी निराधार अनुदान योजना",
+        "निराधार पेन्शन महाराष्ट्र"
+      ],
+      "description": "Maharashtra State Government monthly financial assistance scheme supporting destitute persons, widows, orphans, persons with disabilities, and critically ill citizens unable to earn a livelihood. (निराधार / विधवा / दिव्यांग पेन्शन महाराष्ट्र)",
+      "department_name": "Social Justice and Special Assistance Department",
+      "department_level": "state",
+      "state": "Maharashtra",
+      "government_level": "state",
+      "scheme_category": "Pension & Social Security",
+      "benefit_type": "financial_assistance",
+      "benefit_amount": null,
+      "benefit_frequency": "monthly",
+      "official_info_url": "https://sjsa.maharashtra.gov.in/",
+      "application_portal_url": "https://sas.mahait.org/",
+      "direct_form_url": null,
+      "helpline": null,
+      "data_source": "Social Justice and Special Assistance Department, Maharashtra (sjsa.maharashtra.gov.in / sas.mahait.org)",
+      "rules": [
+        {
+          "rule_name": "Maharashtra Destitute Resident",
+          "rule_description": "Eligible destitute, widow, orphan, or disabled residents of Maharashtra below notified family income threshold.",
+          "rule_type": "residence",
+          "conditions": {
+            "state": "Maharashtra"
+          }
+        }
+      ],
+      "documents": [
+        {
+          "document_type": "identity",
+          "document_name": "Aadhaar Card / Age Proof",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "income_certificate",
+          "document_name": "Income Certificate",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "domicile",
+          "document_name": "Maharashtra Residence Proof",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "bank_details",
+          "document_name": "Bank Passbook",
+          "is_mandatory": true
+        }
+      ],
+      "application_steps": [
+        {
+          "title": "Submit application at Setu / Aaple Sarkar Kendra or Tehsil office",
+          "item_type": "application",
+          "is_mandatory": true
+        },
+        {
+          "title": "Track status via sas.mahait.org",
+          "item_type": "follow_up",
+          "is_mandatory": true
+        }
+      ]
+    },
+    {
+      "scheme_code": "MH-SHRAVANBAL",
+      "scheme_name": "Shravanbal Seva State Pension Scheme (Maharashtra)",
+      "alt_names": [
+        "श्रावणबाळ सेवा राज्य निवृत्तीवेतन योजना",
+        "ज्येष्ठ नागरिक पेन्शन महाराष्ट्र"
+      ],
+      "description": "Maharashtra State Government monthly pension scheme for destitute senior citizens aged 65 years and above residing in Maharashtra. (ज्येष्ठ नागरिक / वृद्ध पेन्शन महाराष्ट्र)",
+      "department_name": "Social Justice and Special Assistance Department",
+      "department_level": "state",
+      "state": "Maharashtra",
+      "government_level": "state",
+      "scheme_category": "Pension & Social Security",
+      "benefit_type": "pension",
+      "benefit_amount": null,
+      "benefit_frequency": "monthly",
+      "official_info_url": "https://sjsa.maharashtra.gov.in/",
+      "application_portal_url": "https://sas.mahait.org/",
+      "direct_form_url": null,
+      "helpline": null,
+      "data_source": "Social Justice and Special Assistance Department, Maharashtra (sjsa.maharashtra.gov.in / sas.mahait.org)",
+      "rules": [
+        {
+          "rule_name": "Maharashtra Senior Citizen 65+",
+          "rule_description": "Resident of Maharashtra aged 65 years or above meeting BPL/income eligibility criteria.",
+          "rule_type": "age",
+          "conditions": {
+            "state": "Maharashtra",
+            "min_age": 65
+          }
+        }
+      ],
+      "documents": [
+        {
+          "document_type": "identity",
+          "document_name": "Aadhaar Card / Age Proof",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "income_certificate",
+          "document_name": "BPL Card or Income Certificate",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "domicile",
+          "document_name": "Maharashtra Residence Proof",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "bank_details",
+          "document_name": "Bank Passbook",
+          "is_mandatory": true
+        }
+      ],
+      "application_steps": [
+        {
+          "title": "Apply at local Tehsil office or Aaple Sarkar Kendra",
+          "item_type": "application",
+          "is_mandatory": true
+        },
+        {
+          "title": "Check approval and disbursement status on sas.mahait.org",
+          "item_type": "follow_up",
+          "is_mandatory": true
+        }
+      ]
+    },
+    {
+      "scheme_code": "IN-UDID",
+      "scheme_name": "Unique Disability ID (UDID) — Swavlamban Card",
+      "alt_names": [
+        "दिव्यांग ओळखपत्र",
+        "स्वावलंबन कार्ड",
+        "विकलांग प्रमाण पत्र"
+      ],
+      "description": "Central portal enabling Persons with Disabilities (PwDs) to apply online for a standardized Disability Certificate and Unique Disability ID (UDID) card to access government welfare benefits seamlessly. (दिव्यांग / अपंग / विकलांग कार्ड)",
+      "department_name": "Ministry of Social Justice and Empowerment",
+      "department_level": "central",
+      "state": null,
+      "government_level": "central",
+      "scheme_category": "Persons with Disabilities",
+      "benefit_type": "identification_and_benefits",
+      "benefit_amount": null,
+      "benefit_frequency": "other",
+      "official_info_url": "https://www.swavlambancard.gov.in/",
+      "application_portal_url": "https://www.swavlambancard.gov.in/",
+      "direct_form_url": null,
+      "helpline": null,
+      "data_source": "Department of Empowerment of Persons with Disabilities (swavlambancard.gov.in)",
+      "rules": [
+        {
+          "rule_name": "Person with Disability",
+          "rule_description": "Indian citizens with benchmark/recognized disability eligible for certification under RPwD Act.",
+          "rule_type": "category",
+          "conditions": {}
+        }
+      ],
+      "documents": [
+        {
+          "document_type": "identity",
+          "document_name": "Aadhaar Card / Photo ID",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "address",
+          "document_name": "Address Proof",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "medical",
+          "document_name": "Existing Disability Certificate (if renewing)",
+          "is_mandatory": false
+        }
+      ],
+      "application_steps": [
+        {
+          "title": "Apply online at swavlambancard.gov.in with personal and medical details",
+          "item_type": "application",
+          "is_mandatory": true
+        },
+        {
+          "title": "Complete medical assessment at notified hospital / authority",
+          "item_type": "verification",
+          "is_mandatory": true
+        }
+      ]
+    },
+    {
+      "scheme_code": "IN-ONORC",
+      "scheme_name": "National Food Security Act (NFSA) — Subsidized Ration & One Nation One Ration Card",
+      "alt_names": [
+        "रेशन कार्ड",
+        "राष्ट्रीय अन्न सुरक्षा अधिनियम",
+        "राशन सहायता"
+      ],
+      "description": "Central food security programme entitling eligible Antyodaya Anna Yojana (AAY) and Priority Household (PHH) families to subsidized food grains through Fair Price Shops nationwide under ONORC portability. (रेशन / राशन / अन्न सुरक्षा)",
+      "department_name": "Ministry of Consumer Affairs, Food and Public Distribution",
+      "department_level": "central",
+      "state": null,
+      "government_level": "central",
+      "scheme_category": "Food Security & Rural Welfare",
+      "benefit_type": "subsidized_food",
+      "benefit_amount": null,
+      "benefit_frequency": "monthly",
+      "official_info_url": "https://nfsa.gov.in/",
+      "application_portal_url": "https://nfsa.gov.in/",
+      "direct_form_url": null,
+      "helpline": "14445 / 1967",
+      "data_source": "Department of Food and Public Distribution (nfsa.gov.in)",
+      "rules": [
+        {
+          "rule_name": "Eligible AAY / PHH Household",
+          "rule_description": "Households classified as AAY or Priority Household (PHH) under respective state/UT food security guidelines.",
+          "rule_type": "category",
+          "conditions": {}
+        }
+      ],
+      "documents": [
+        {
+          "document_type": "identity",
+          "document_name": "Aadhaar Card of Family Members",
+          "is_mandatory": true
+        },
+        {
+          "document_type": "address",
+          "document_name": "Residence Proof / Existing Ration Card",
+          "is_mandatory": true
+        }
+      ],
+      "application_steps": [
+        {
+          "title": "Apply for/update Ration Card through state food portal (e.g., Aaple Sarkar / Mahafood)",
+          "item_type": "application",
+          "is_mandatory": true
+        },
+        {
+          "title": "Use Aadhaar-seeded ration card at any Fair Price Shop under ONORC",
+          "item_type": "other",
+          "is_mandatory": true
+        }
+      ]
+    },
+    {
+      "scheme_code": "IN-JJM",
+      "scheme_name": "Jal Jeevan Mission (Har Ghar Jal)",
+      "alt_names": [
+        "जल जीवन मिशन",
+        "हर घर जल",
+        "ग्रामीण पाणीपुरवठा योजना"
+      ],
+      "description": "Central rural drinking water mission aiming to provide functional household tap connections (FHTC) with potable drinking water to rural households through community-managed Gram Panchayat water supply systems. (पाणी / जल जीवन / पिण्याचे पाणी)",
+      "department_name": "Ministry of Jal Shakti",
+      "department_level": "central",
+      "state": null,
+      "government_level": "central",
+      "scheme_category": "Rural Infrastructure & Water",
+      "benefit_type": "infrastructure_service",
+      "benefit_amount": null,
+      "benefit_frequency": "other",
+      "official_info_url": "https://jaljeevanmission.gov.in/",
+      "application_portal_url": "https://jaljeevanmission.gov.in/",
+      "direct_form_url": null,
+      "helpline": null,
+      "data_source": "Department of Drinking Water and Sanitation (jaljeevanmission.gov.in)",
+      "rules": [
+        {
+          "rule_name": "Rural Household Coverage",
+          "rule_description": "Implemented at village/Gram Panchayat level for rural households through Village Water and Sanitation Committees (VWSC).",
+          "rule_type": "residence",
+          "conditions": {}
+        }
+      ],
+      "documents": [
+        {
+          "document_type": "residence",
+          "document_name": "Household Address / Gram Panchayat Record",
+          "is_mandatory": false
+        }
+      ],
+      "application_steps": [
+        {
+          "title": "Contact local Gram Panchayat / Village Water and Sanitation Committee (VWSC)",
+          "item_type": "other",
+          "is_mandatory": true
+        },
+        {
+          "title": "Check village Har Ghar Jal status on jaljeevanmission.gov.in",
+          "item_type": "follow_up",
+          "is_mandatory": true
+        }
+      ]
+    }
+  ]
+}

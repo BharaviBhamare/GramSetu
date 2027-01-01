@@ -16,6 +16,10 @@ from app.schemas.citizen_profile import (
 router = APIRouter()
 
 
+def _user_uuid(current_user) -> UUID:
+    return current_user.user_id if isinstance(current_user.user_id, UUID) else UUID(str(current_user.user_id))
+
+
 @router.post(
     "/",
     response_model=CitizenProfileResponse,
@@ -26,9 +30,10 @@ def create_citizen_profile(
     current_user=Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    uid = _user_uuid(current_user)
     existing_profile = (
         db.query(CitizenProfile)
-        .filter(CitizenProfile.user_id == current_user.user_id)
+        .filter(CitizenProfile.user_id == uid)
         .first()
     )
 
@@ -39,7 +44,7 @@ def create_citizen_profile(
         )
 
     profile = CitizenProfile(
-        user_id=current_user.user_id,
+        user_id=uid,
         **profile_data.model_dump(),
     )
 
@@ -55,9 +60,10 @@ def get_citizen_profile(
     current_user=Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    uid = _user_uuid(current_user)
     profile = (
         db.query(CitizenProfile)
-        .filter(CitizenProfile.user_id == current_user.user_id)
+        .filter(CitizenProfile.user_id == uid)
         .first()
     )
 
@@ -76,9 +82,10 @@ def update_citizen_profile(
     current_user=Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    uid = _user_uuid(current_user)
     profile = (
         db.query(CitizenProfile)
-        .filter(CitizenProfile.user_id == current_user.user_id)
+        .filter(CitizenProfile.user_id == uid)
         .first()
     )
 

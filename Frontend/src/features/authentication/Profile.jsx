@@ -13,12 +13,27 @@ import {
   CheckCircle,
 } from 'lucide-react';
 
+import { useLanguage } from '../../context/LanguageContext';
+import {
+  getCitizenProfile,
+  createCitizenProfile,
+  updateCitizenProfile,
+} from '../../services/api';
+
 const PROFILE_KEY = 'gramsetu_profile';
+
+const LANGUAGE_TO_CODE = { English: 'en', 'मराठी': 'mr', 'हिन्दी': 'hi' };
+const CODE_TO_LANGUAGE = { en: 'English', mr: 'मराठी', hi: 'हिन्दी' };
 
 const defaultProfile = {
   name: '',
   email: '',
   mobile: '',
+  state: '',
+  district: '',
+  occupation: '',
+  annual_income: '',
+  is_farmer: false,
   language: 'English',
   largerText: false,
   highContrast: false,
@@ -26,9 +41,15 @@ const defaultProfile = {
 
 function getProfile() {
   try {
+    const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}');
+    const user = JSON.parse(sessionStorage.getItem('gramsetu_user') || 'null');
     return {
       ...defaultProfile,
-      ...JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}'),
+      ...saved,
+      name: saved.name || user?.full_name || '',
+      email: saved.email || user?.email || '',
+      mobile: saved.mobile || user?.mobile_number || '',
+      language: saved.language || CODE_TO_LANGUAGE[user?.preferred_language] || 'English',
     };
   } catch {
     return defaultProfile;
@@ -36,25 +57,123 @@ function getProfile() {
 }
 
 export default function Profile() {
+  const { setLanguage } = useLanguage();
   const [profile, setProfile] = useState(getProfile);
   const [saved, setSaved] = useState(false);
+  const [hasServerProfile, setHasServerProfile] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const isGuest = !sessionStorage.getItem('gramsetu_token');
 
   useEffect(() => {
     localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
   }, [profile]);
+
+  // Hydrate profile from authenticated backend session
+  useEffect(() => {
+    const token = sessionStorage.getItem('gramsetu_token');
+    if (!token) return;
+    let active = true;
+
+    getCitizenProfile()
+      .then((serverProfile) => {
+        if (!active || !serverProfile) return;
+        setHasServerProfile(true);
+        setProfile((prev) => ({
+          ...prev,
+          name: serverProfile.full_name || prev.name,
+          state: serverProfile.state || prev.state,
+          district: serverProfile.district || prev.district,
+          occupation: serverProfile.occupation || prev.occupation,
+          annual_income:
+            serverProfile.annual_income != null
+              ? String(serverProfile.annual_income)
+              : prev.annual_income,
+          is_farmer: Boolean(serverProfile.is_farmer),
+        }));
+      })
+      .catch(() => {
+        // 404 means user hasn't created citizen_profile yet — keep local state
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const updateField = (field, value) => {
     setProfile((previous) => ({
       ...previous,
       [field]: value,
     }));
+    if (field === 'language' && LANGUAGE_TO_CODE[value]) {
+      setLanguage(LANGUAGE_TO_CODE[value]);
+    }
     setSaved(false);
+    setError('');
   };
 
-  const handleSave = (event) => {
+  const handleSave = async (event) => {
     event.preventDefault();
+    setError('');
+    setSaved(false);
     localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-    setSaved(true);
+
+    const token = sessionStorage.getItem('gramsetu_token');
+    if (!token) {
+      setError('Please sign in to save your personal profile to your account.');
+      return;
+    }
+    if (!profile.name.trim()) {
+      setError('Please enter your full name before saving.');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const payload = {
+        full_name: profile.name.trim(),
+        state: profile.state.trim() || null,
+        district: profile.district.trim() || null,
+        occupation: profile.occupation.trim() || null,
+        annual_income:
+          profile.annual_income !== '' && !Number.isNaN(Number(profile.annual_income))
+            ? Number(profile.annual_income)
+            : null,
+        is_farmer: Boolean(profile.is_farmer),
+      };
+      if (hasServerProfile) {
+        await updateCitizenProfile(payload);
+      } else {
+        await createCitizenProfile(payload);
+        setHasServerProfile(true);
+      }
+      setSaved(true);
+    } catch (err) {
+      if (err.response?.status === 409) {
+        try {
+          await updateCitizenProfile({
+            full_name: profile.name.trim(),
+            state: profile.state.trim() || null,
+            district: profile.district.trim() || null,
+            occupation: profile.occupation.trim() || null,
+            annual_income:
+              profile.annual_income !== '' && !Number.isNaN(Number(profile.annual_income))
+                ? Number(profile.annual_income)
+                : null,
+            is_farmer: Boolean(profile.is_farmer),
+          });
+          setHasServerProfile(true);
+          setSaved(true);
+        } catch {
+          setError('Saved locally, but could not sync profile with server.');
+        }
+      } else {
+        setError('Saved locally, but could not sync profile with server.');
+      }
+    } finally {
+      setSaving(false);
+    }
   };
 
   const completedFields = [
@@ -90,6 +209,30 @@ export default function Profile() {
         <p className="text-[#202B45]/60 mt-3">
           Manage your account details and personal preferences.
         </p>
+
+        {isGuest && (
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#7892B5]/25 bg-white/80 px-5 py-4">
+            <p className="text-sm text-[#202B45]/75">
+              You are viewing Profile in Guest Mode. Sign in or create an account to save your personal information securely.
+            </p>
+            <div className="flex gap-2">
+              <Link
+                to="/login"
+                state={{ from: '/profile' }}
+                className="rounded-xl bg-[#202B45] px-4 py-2 text-xs font-semibold text-white hover:bg-[#C66B51] transition"
+              >
+                Sign In
+              </Link>
+              <Link
+                to="/register"
+                state={{ from: '/profile' }}
+                className="rounded-xl border border-[#202B45]/15 bg-white px-4 py-2 text-xs font-semibold text-[#202B45] hover:border-[#C66B51] transition"
+              >
+                Create Account
+              </Link>
+            </div>
+          </div>
+        )}
 
         {/* Profile overview */}
         <section className="mt-10 bg-white/80 border border-[#202B45]/10 rounded-3xl p-8">
@@ -176,9 +319,72 @@ export default function Profile() {
                   className="w-full px-4 py-3 rounded-xl bg-[#F4EBDD] border border-[#202B45]/10 outline-none focus:border-[#C66B51]"
                 />
                 <p className="text-xs text-[#202B45]/45 mt-2">
-                  Optional. No verification is performed in this demo.
+                  Used for sign-in and account recovery.
                 </p>
               </div>
+
+              <div>
+                <label className="block text-sm font-semibold mb-2">
+                  State
+                </label>
+                <input
+                  type="text"
+                  value={profile.state}
+                  onChange={(e) => updateField('state', e.target.value)}
+                  placeholder="e.g. Maharashtra"
+                  className="w-full px-4 py-3 rounded-xl bg-[#F4EBDD] border border-[#202B45]/10 outline-none focus:border-[#C66B51]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold mb-2">
+                  District
+                </label>
+                <input
+                  type="text"
+                  value={profile.district}
+                  onChange={(e) => updateField('district', e.target.value)}
+                  placeholder="e.g. Pune"
+                  className="w-full px-4 py-3 rounded-xl bg-[#F4EBDD] border border-[#202B45]/10 outline-none focus:border-[#C66B51]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold mb-2">
+                  Occupation
+                </label>
+                <input
+                  type="text"
+                  value={profile.occupation}
+                  onChange={(e) => updateField('occupation', e.target.value)}
+                  placeholder="e.g. farmer, student"
+                  className="w-full px-4 py-3 rounded-xl bg-[#F4EBDD] border border-[#202B45]/10 outline-none focus:border-[#C66B51]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold mb-2">
+                  Annual Income (INR)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  value={profile.annual_income}
+                  onChange={(e) => updateField('annual_income', e.target.value)}
+                  placeholder="e.g. 150000"
+                  className="w-full px-4 py-3 rounded-xl bg-[#F4EBDD] border border-[#202B45]/10 outline-none focus:border-[#C66B51]"
+                />
+              </div>
+
+              <label className="flex items-center gap-3 pt-2">
+                <input
+                  type="checkbox"
+                  checked={Boolean(profile.is_farmer)}
+                  onChange={(e) => updateField('is_farmer', e.target.checked)}
+                  className="w-5 h-5 accent-[#C66B51]"
+                />
+                <span className="text-sm font-medium">I am a farmer</span>
+              </label>
             </div>
           </section>
 
@@ -266,16 +472,23 @@ export default function Profile() {
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <button
               type="submit"
-              className="inline-flex items-center gap-2 bg-[#202B45] text-white px-7 py-3 rounded-xl hover:bg-[#C66B51] transition"
+              disabled={saving}
+              className="inline-flex items-center gap-2 bg-[#202B45] text-white px-7 py-3 rounded-xl hover:bg-[#C66B51] transition disabled:opacity-50"
             >
               <Save size={18} />
-              Save Profile
+              {saving ? 'Saving...' : 'Save Profile'}
             </button>
 
             {saved && (
               <span className="inline-flex items-center gap-2 text-sm font-semibold text-green-700">
                 <CheckCircle size={18} />
                 Changes saved successfully.
+              </span>
+            )}
+
+            {error && (
+              <span className="text-sm text-[#C66B51]">
+                {error}
               </span>
             )}
           </div>
@@ -291,10 +504,9 @@ export default function Profile() {
           </div>
 
           <p className="text-sm text-[#202B45]/60 mt-4 leading-relaxed">
-            Your profile details are currently stored in this browser
-            for demonstration purposes. This is not secure account
-            authentication or cloud storage. Avoid entering sensitive
-            identity information in this demo.
+            When signed in, your profile details are synced securely to your
+            GramSetu PostgreSQL account. Do not enter Aadhaar, PAN, or OTP
+            credentials on unverified third-party portals.
           </p>
         </section>
 

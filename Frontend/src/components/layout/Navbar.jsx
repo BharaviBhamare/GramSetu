@@ -1,6 +1,6 @@
 
-import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Globe,
   Menu,
@@ -22,6 +22,7 @@ const translations = {
     dashboard: 'My Dashboard',
     profile: 'My Profile',
     signIn: 'Sign in',
+    signOut: 'Sign out',
     open: 'Open menu',
     close: 'Close menu',
   },
@@ -36,6 +37,7 @@ const translations = {
     dashboard: 'माझे डॅशबोर्ड',
     profile: 'माझे प्रोफाइल',
     signIn: 'साइन इन',
+    signOut: 'बाहेर पडा',
     open: 'मेनू उघडा',
     close: 'मेनू बंद करा',
   },
@@ -50,6 +52,7 @@ const translations = {
     dashboard: 'मेरा डैशबोर्ड',
     profile: 'मेरी प्रोफ़ाइल',
     signIn: 'साइन इन',
+    signOut: 'साइन आउट',
     open: 'मेनू खोलें',
     close: 'मेनू बंद करें',
   },
@@ -57,8 +60,39 @@ const translations = {
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(() =>
+    Boolean(sessionStorage.getItem('gramsetu_token'))
+  );
   const location = useLocation();
+  const navigate = useNavigate();
   const { language, setLanguage } = useLanguage();
+
+  useEffect(() => {
+    const syncAuth = () =>
+      setIsLoggedIn(Boolean(sessionStorage.getItem('gramsetu_token')));
+    syncAuth();
+    window.addEventListener('gramsetuAuthChanged', syncAuth);
+    window.addEventListener('gramsetuAuthExpired', syncAuth);
+    window.addEventListener('storage', syncAuth);
+    return () => {
+      window.removeEventListener('gramsetuAuthChanged', syncAuth);
+      window.removeEventListener('gramsetuAuthExpired', syncAuth);
+      window.removeEventListener('storage', syncAuth);
+    };
+  }, [location.pathname]);
+
+  const handleLogout = () => {
+    try {
+      sessionStorage.removeItem('gramsetu_token');
+      sessionStorage.removeItem('gramsetu_user');
+    } catch {
+      // ignore
+    }
+    setIsLoggedIn(false);
+    setMenuOpen(false);
+    window.dispatchEvent(new Event('gramsetuAuthExpired'));
+    navigate('/login', { replace: true });
+  };
 
   const t = translations[language] || translations.en;
 
@@ -143,12 +177,22 @@ export default function Navbar() {
             <ChevronDown size={14} className="pointer-events-none -ml-1" />
           </div>
 
-          <Link
-            to="/login"
-            className="hidden sm:flex items-center gap-2 bg-[#202B45] text-white px-5 py-3 rounded-full text-sm hover:bg-[#C66B51] transition"
-          >
-            {t.signIn} <ArrowUpRight size={16} />
-          </Link>
+          {isLoggedIn ? (
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="hidden sm:flex items-center gap-2 bg-[#C66B51] text-white px-5 py-3 rounded-full text-sm hover:bg-[#202B45] transition"
+            >
+              {t.signOut}
+            </button>
+          ) : (
+            <Link
+              to="/login"
+              className="hidden sm:flex items-center gap-2 bg-[#202B45] text-white px-5 py-3 rounded-full text-sm hover:bg-[#C66B51] transition"
+            >
+              {t.signIn} <ArrowUpRight size={16} />
+            </Link>
+          )}
 
           {/* Mobile Menu Button */}
           <button
@@ -214,13 +258,23 @@ export default function Navbar() {
               </select>
             </div>
 
-            <Link
-              to="/login"
-              onClick={() => setMenuOpen(false)}
-              className="mt-3 bg-[#202B45] text-white text-center px-5 py-3 rounded-xl text-sm"
-            >
-              {t.signIn}
-            </Link>
+            {isLoggedIn ? (
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="mt-3 bg-[#C66B51] text-white text-center px-5 py-3 rounded-xl text-sm"
+              >
+                {t.signOut}
+              </button>
+            ) : (
+              <Link
+                to="/login"
+                onClick={() => setMenuOpen(false)}
+                className="mt-3 bg-[#202B45] text-white text-center px-5 py-3 rounded-xl text-sm"
+              >
+                {t.signIn}
+              </Link>
+            )}
           </div>
         </div>
       )}

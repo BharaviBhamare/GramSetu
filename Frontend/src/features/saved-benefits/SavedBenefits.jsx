@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
+import { getSavedBenefits as fetchSavedBenefitsApi, removeSavedBenefit } from '../../services/api';
 
 const STORAGE_KEY = 'gramsetu_saved_benefits';
 
@@ -89,25 +90,64 @@ export default function SavedBenefits() {
   const [savedBenefits, setSavedBenefits] = useState(getSavedBenefits);
 
   useEffect(() => {
-    const refreshSavedBenefits = () => {
-      setSavedBenefits(getSavedBenefits());
+    let active = true;
+
+    const loadAllSaved = () => {
+      const localItems = getSavedBenefits();
+      const token = sessionStorage.getItem('gramsetu_token');
+      if (!token) {
+        if (active) setSavedBenefits(localItems);
+        return;
+      }
+      fetchSavedBenefitsApi()
+        .then((res) => {
+          if (!active) return;
+          const serverItems = (res.saved_benefits || []).map((item) => ({
+            id: item.scheme_id,
+            scheme_id: item.scheme_id,
+            fromServer: true,
+            name: item.scheme_name,
+            category: item.scheme_category || 'Scheme',
+            type: (item.scheme_status || 'under_verification').replace(/_/g, ' '),
+            description: item.description,
+            benefit: item.benefit_amount ? `₹${item.benefit_amount}` : '',
+          }));
+          const seen = new Set(serverItems.map((s) => String(s.id)));
+          const merged = [...serverItems, ...localItems.filter((p) => !seen.has(String(p.id)))];
+          setSavedBenefits(merged);
+        })
+        .catch(() => {
+          if (active) setSavedBenefits(localItems);
+        });
     };
 
-    window.addEventListener('savedBenefitsUpdated', refreshSavedBenefits);
-    window.addEventListener('storage', refreshSavedBenefits);
+    loadAllSaved();
+    window.addEventListener('savedBenefitsUpdated', loadAllSaved);
+    window.addEventListener('storage', loadAllSaved);
+    window.addEventListener('gramsetuAuthChanged', loadAllSaved);
+    window.addEventListener('gramsetuAuthExpired', loadAllSaved);
 
     return () => {
-      window.removeEventListener('savedBenefitsUpdated', refreshSavedBenefits);
-      window.removeEventListener('storage', refreshSavedBenefits);
+      active = false;
+      window.removeEventListener('savedBenefitsUpdated', loadAllSaved);
+      window.removeEventListener('storage', loadAllSaved);
+      window.removeEventListener('gramsetuAuthChanged', loadAllSaved);
+      window.removeEventListener('gramsetuAuthExpired', loadAllSaved);
     };
   }, []);
 
   const removeBenefit = (id) => {
+    const target = savedBenefits.find((b) => String(b.id) === String(id));
     const updatedBenefits = savedBenefits.filter(
-      (benefit) => benefit.id !== id
+      (benefit) => String(benefit.id) !== String(id)
     );
 
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedBenefits));
+    if (target?.fromServer && sessionStorage.getItem('gramsetu_token')) {
+      removeSavedBenefit(id).catch(() => {});
+    }
+
+    const remainingLocal = getSavedBenefits().filter((b) => String(b.id) !== String(id));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(remainingLocal));
     setSavedBenefits(updatedBenefits);
     window.dispatchEvent(new Event('savedBenefitsUpdated'));
   };
@@ -221,7 +261,9 @@ export default function SavedBenefits() {
                       {t.documents}
                     </p>
                     <p className="text-[#202B45]/65 mt-1">
-                      {benefit.documents || t.defaultDocuments}
+                      {Array.isArray(benefit.documents)
+                        ? benefit.documents.join(', ')
+                        : (benefit.documents || t.defaultDocuments)}
                     </p>
                   </div>
                 </div>

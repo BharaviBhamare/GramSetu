@@ -1,0 +1,40 @@
+{
+  "ran_at": "2026-12-29T09:54:48.153106+00:00",
+  "catalog_path": "C:\\VYOM\\GramSetu\\data\\schemes\\verified_schemes_catalog.json",
+  "dry_run": false,
+  "validate_urls": false,
+  "discovered": 32,
+  "imported": 0,
+  "updated": 0,
+  "skipped": 32,
+  "failed": 0,
+  "direct_forms_added": 0,
+  "direct_forms_rejected": 0,
+  "url_checks": {
+    "checked": 0,
+    "ok": 0,
+    "unreachable": 0,
+    "details": []
+  },
+  "errors": [],
+  "categories": [
+    "Agriculture & Farmers",
+    "Education & Scholarships",
+    "Employment & Entrepreneurship",
+    "Employment & Livelihood",
+    "Employment & Skill Development",
+    "Employment & Workers",
+    "Food Security & Rural Welfare",
+    "Girl Child & Education",
+    "Healthcare & Medical",
+    "Housing & Shelter",
+    "Pension & Social Security",
+    "Persons with Disabilities",
+    "Rural Infrastructure & Water",
+    "Women & Child Welfare"
+  ],
+  "states": [
+    "All India",
+    "Maharashtra"
+  ]
+}

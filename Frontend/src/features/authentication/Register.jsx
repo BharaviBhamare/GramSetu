@@ -1,6 +1,6 @@
 
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ShieldCheck } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { registerUser } from '../../services/api';
@@ -96,6 +96,8 @@ export default function Register() {
   const { language, setLanguage } = useLanguage();
   const t = translations[language] || translations.en;
   const navigate = useNavigate();
+  const location = useLocation();
+  const returnTo = location.state?.from || '/dashboard';
 
   const [fullName, setFullName] = useState('');
   const [mobile, setMobile] = useState('');
@@ -140,14 +142,20 @@ export default function Register() {
         'gramsetu_user',
         JSON.stringify(data.user)
       );
+      window.dispatchEvent(new Event('gramsetuAuthChanged'));
 
-      navigate('/dashboard', { replace: true });
+      navigate(returnTo, { replace: true });
     } catch (err) {
-      const detail = err.response?.data?.detail;
-
-      setError(
-        typeof detail === 'string' ? detail : t.failed
-      );
+      if (!err.response) {
+        setError('Cannot reach the GramSetu backend server (http://127.0.0.1:8000). Please make sure the backend is running.');
+      } else if (err.response.status === 422) {
+        setError('Please check your name, mobile/email, and password (minimum 8 characters).');
+      } else {
+        const detail = err.response?.data?.detail;
+        setError(
+          typeof detail === 'string' ? detail : t.failed
+        );
+      }
     } finally {
       setLoading(false);
     }

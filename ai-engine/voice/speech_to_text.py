@@ -31,9 +31,9 @@ except ImportError:
     )
 
 
-MODEL_SIZE = "medium"
-DEVICE = "cpu"
-COMPUTE_TYPE = "int8"
+MODEL_SIZE = os.getenv("WHISPER_MODEL_SIZE", "small")
+DEVICE = os.getenv("WHISPER_DEVICE", "cpu")
+COMPUTE_TYPE = os.getenv("WHISPER_COMPUTE_TYPE", "int8")
 
 SUPPORTED_LANGUAGES = {
     "mr": "Marathi",

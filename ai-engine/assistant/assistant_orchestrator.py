@@ -50,7 +50,13 @@ class AssistantOrchestrator:
     # PROCESS USER REQUEST
     # -----------------------------------------
 
-    def process_request(self, user_id, query):
+    def process_request(
+        self,
+        user_id,
+        query,
+        preferred_language=None,
+        rag_result=None,
+    ):
 
         try:
             self.validate_input(user_id, query)
@@ -60,7 +66,12 @@ class AssistantOrchestrator:
             self.total_requests += 1
 
             # Process query using User Query Handler
-            result = handle_user_query(user_id, query)
+            result = handle_user_query(
+                user_id,
+                query,
+                preferred_language=preferred_language,
+                rag_result=rag_result,
+            )
 
             if not isinstance(result, dict):
                 raise TypeError("Invalid response from User Query Handler")
@@ -98,6 +109,9 @@ class AssistantOrchestrator:
                 "selected_route": result.get("selected_route"),
 
                 "ai_response": result.get("ai_response"),
+                "citations": result.get("citations", []),
+                "provider": result.get("provider", "rule_based"),
+                "grounded": result.get("grounded", False),
 
                 "follow_up_questions": result.get(
                     "follow_up_questions", []
@@ -205,11 +219,18 @@ assistant_orchestrator = AssistantOrchestrator()
 # PUBLIC FUNCTIONS
 # ---------------------------------------------
 
-def process_user_request(user_id, query):
+def process_user_request(
+    user_id,
+    query,
+    preferred_language=None,
+    rag_result=None,
+):
 
     return assistant_orchestrator.process_request(
         user_id,
-        query
+        query,
+        preferred_language=preferred_language,
+        rag_result=rag_result,
     )
 
 

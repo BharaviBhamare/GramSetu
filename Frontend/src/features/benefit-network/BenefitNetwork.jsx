@@ -1,5 +1,6 @@
 
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowLeft,
   Network,
@@ -9,8 +10,31 @@ import {
   Tractor,
   ArrowRight,
   Sparkles,
+  Bookmark,
+  BookmarkCheck,
+  X,
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { getBenefitNetwork, saveBenefit as saveBenefitApi } from '../../services/api';
+import BenefitNetworkInnovations from './BenefitNetworkInnovations';
+
+const GROUP_CATEGORIES = [
+  ['Education & Scholarships', 'Girl Child & Education', 'Women & Child Welfare'],
+  ['Agriculture & Farmers', 'Employment & Livelihood', 'Employment & Workers', 'Employment & Entrepreneurship'],
+  ['Housing & Shelter', 'Rural Infrastructure & Water', 'Food Security & Rural Welfare', 'Women & Child Welfare'],
+  ['Healthcare & Medical', 'Pension & Social Security', 'Persons with Disabilities'],
+];
+
+const SAVED_KEY = 'gramsetu_saved_benefits';
+
+function readLocalSaved() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]');
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
 
 const translations = {
   en: {
@@ -171,7 +195,65 @@ const icons = [GraduationCap, Tractor, House, HeartPulse];
 
 export default function BenefitNetwork() {
   const { language } = useLanguage();
+  const location = useLocation();
   const content = translations[language] || translations.en;
+  const [networkData, setNetworkData] = useState(null);
+  const [selectedGroupIdx, setSelectedGroupIdx] = useState(null);
+  const [savedIds, setSavedIds] = useState(() => new Set(readLocalSaved().map((s) => String(s.id))));
+
+  useEffect(() => {
+    const syncSaved = () => setSavedIds(new Set(readLocalSaved().map((s) => String(s.id))));
+    window.addEventListener('savedBenefitsUpdated', syncSaved);
+    window.addEventListener('storage', syncSaved);
+    return () => {
+      window.removeEventListener('savedBenefitsUpdated', syncSaved);
+      window.removeEventListener('storage', syncSaved);
+    };
+  }, []);
+
+  const handleSaveNode = async (node) => {
+    const current = readLocalSaved();
+    const id = String(node.scheme_id);
+    if (!current.some((item) => String(item.id) === id)) {
+      const updated = [
+        {
+          id: node.scheme_id,
+          scheme_id: node.scheme_id,
+          name: node.scheme_name,
+          category: node.scheme_category || 'Scheme',
+          type: (node.scheme_status || 'under_verification').replace(/_/g, ' '),
+          description: `${node.government_level} • ${node.state || 'All India'}`,
+          benefit: node.benefit_amount ? `₹${node.benefit_amount}` : '',
+          official_info_url: node.official_info_url || null,
+          application_portal_url: node.application_portal_url || null,
+        },
+        ...current,
+      ];
+      try {
+        localStorage.setItem(SAVED_KEY, JSON.stringify(updated));
+      } catch {
+        // ignore storage errors
+      }
+      window.dispatchEvent(new Event('savedBenefitsUpdated'));
+    }
+    if (sessionStorage.getItem('gramsetu_token')) {
+      saveBenefitApi(node.scheme_id).catch(() => {});
+    }
+  };
+
+  useEffect(() => {
+    let active = true;
+    getBenefitNetwork(true)
+      .then((res) => {
+        if (active) setNetworkData(res);
+      })
+      .catch(() => {
+        // Keep existing static overview if backend is unreachable
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <main className="min-h-screen bg-[#F4EBDD] text-[#202B45]">
@@ -203,11 +285,26 @@ export default function BenefitNetwork() {
         <div className="grid sm:grid-cols-2 gap-6 mt-12">
           {content.groups.map((group, index) => {
             const Icon = icons[index];
+            const isSelected = selectedGroupIdx === index;
 
             return (
               <article
                 key={group.title}
-                className="bg-white/80 border border-[#202B45]/10 rounded-3xl p-7 hover:-translate-y-1 transition duration-300"
+                role="button"
+                tabIndex={0}
+                aria-expanded={isSelected}
+                onClick={() => setSelectedGroupIdx(isSelected ? null : index)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedGroupIdx(isSelected ? null : index);
+                  }
+                }}
+                className={`cursor-pointer bg-white/80 border rounded-3xl p-7 hover:-translate-y-1 transition duration-300 text-left focus:outline-none focus:ring-2 focus:ring-[#C66B51]/40 ${
+                  isSelected
+                    ? 'border-[#C66B51] shadow-md ring-1 ring-[#C66B51]/30'
+                    : 'border-[#202B45]/10 hover:border-[#C66B51]/50'
+                }`}
               >
                 <div className="w-12 h-12 rounded-2xl bg-[#7892B5]/15 text-[#7892B5] flex items-center justify-center">
                   <Icon size={24} />
@@ -234,10 +331,11 @@ export default function BenefitNetwork() {
 
                 <Link
                   to="/assistant"
+                  onClick={(e) => e.stopPropagation()}
                   state={{
                     initialMessage: group.assistantPrompt,
                   }}
-                  className="inline-flex items-center gap-2 mt-7 text-sm font-semibold text-[#C66B51]"
+                  className="inline-flex items-center gap-2 mt-7 text-sm font-semibold text-[#C66B51] hover:underline"
                 >
                   {content.explore}
                   <ArrowRight size={16} />
@@ -246,6 +344,142 @@ export default function BenefitNetwork() {
             );
           })}
         </div>
+
+        {selectedGroupIdx !== null && (
+          <div className="mt-6 rounded-3xl border border-[#C66B51]/30 bg-white/90 p-6 md:p-7">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-widest text-[#C66B51]">
+                  {content.eyebrow}
+                </p>
+                <h3 className="mt-1 text-xl font-semibold">
+                  {content.groups[selectedGroupIdx].title}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedGroupIdx(null)}
+                aria-label="Close"
+                className="rounded-xl p-2 text-[#202B45]/50 hover:bg-[#F4EBDD] hover:text-[#202B45]"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {(() => {
+              const allowedCats = GROUP_CATEGORIES[selectedGroupIdx] || [];
+              const matchingNodes = (networkData?.nodes || []).filter((n) =>
+                allowedCats.includes(n.scheme_category)
+              );
+              if (!matchingNodes.length) {
+                return (
+                  <p className="mt-4 text-sm text-[#202B45]/60">
+                    {content.groups[selectedGroupIdx].description}
+                  </p>
+                );
+              }
+              return (
+                <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                  {matchingNodes.map((node) => {
+                    const isSaved = savedIds.has(String(node.scheme_id));
+                    return (
+                      <div
+                        key={node.scheme_id}
+                        className="rounded-2xl border border-[#202B45]/10 bg-[#F4EBDD]/50 p-4"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold">{node.scheme_name}</p>
+                            <p className="mt-1 text-[11px] text-[#202B45]/55">
+                              {node.government_level} • {node.state || 'All India'} • {node.scheme_category}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleSaveNode(node)}
+                            className={`shrink-0 inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${
+                              isSaved
+                                ? 'border-[#789276]/40 bg-[#789276]/10 text-[#789276]'
+                                : 'border-[#202B45]/15 bg-white text-[#202B45] hover:border-[#C66B51]'
+                            }`}
+                          >
+                            {isSaved ? <BookmarkCheck size={13} /> : <Bookmark size={13} />}
+                            {isSaved
+                              ? language === 'mr' ? 'जतन केले' : language === 'hi' ? 'सहेजा' : 'Saved'
+                              : language === 'mr' ? 'जतन करा' : language === 'hi' ? 'सहेजें' : 'Save'}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })()}
+          </div>
+        )}
+
+        <BenefitNetworkInnovations
+          nodes={networkData?.nodes || []}
+          initialTab={location.state?.openTool || 'alternatives'}
+          initialSchemeId={location.state?.schemeId || ''}
+        />
+
+        {networkData?.nodes?.length > 0 && (
+          <div className="mt-12 rounded-3xl border border-[#202B45]/10 bg-white/80 p-7">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#C66B51]">
+              Benefit Combination Intelligence ({networkData.total_schemes} schemes)
+            </p>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              {networkData.nodes.map((node) => (
+                <div
+                  key={node.scheme_id}
+                  className="rounded-2xl border border-[#202B45]/10 bg-[#F4EBDD]/50 p-4"
+                >
+                  <p className="text-sm font-semibold">{node.scheme_name}</p>
+                  <p className="mt-1 text-xs text-[#202B45]/55">
+                    {node.government_level} • {node.state || 'All India'} • {node.scheme_status.replace(/_/g, ' ')}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            {networkData.edges?.length > 0 && (
+              <div className="mt-6 space-y-2.5">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#202B45]/60">
+                  Tracked Scheme Relationships ({networkData.edges.length})
+                </p>
+                {networkData.edges.map((edge, idx) => {
+                  const src = networkData.nodes.find((n) => n.scheme_id === edge.source_scheme_id);
+                  const tgt = networkData.nodes.find((n) => n.scheme_id === edge.target_scheme_id);
+                  return (
+                    <div
+                      key={`${edge.source_scheme_id}-${edge.target_scheme_id}-${idx}`}
+                      className="rounded-2xl border border-[#202B45]/10 bg-white p-4"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-sm font-medium">
+                          {src?.scheme_name || 'Scheme'} ↔ {tgt?.scheme_name || 'Scheme'}
+                        </p>
+                        <span className="rounded-full bg-[#F4EBDD] px-2.5 py-0.5 text-[11px] font-medium text-[#C66B51]">
+                          {edge.relationship_type} • {edge.verification_status}
+                        </span>
+                      </div>
+                      {edge.explanation && (
+                        <p className="mt-1.5 text-xs text-[#202B45]/60">{edge.explanation}</p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {networkData.verification_notice && (
+              <p className="mt-4 text-xs text-[#202B45]/50">
+                {networkData.verification_notice}
+              </p>
+            )}
+          </div>
+        )}
 
         <div className="mt-12 rounded-3xl bg-[#202B45] text-white p-8 md:p-10">
           <Sparkles size={24} className="text-[#C66B51]" />

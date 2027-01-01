@@ -1,5 +1,6 @@
 
-import { Link, useLocation } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Home,
   LayoutDashboard,
@@ -19,6 +20,7 @@ import {
   Globe,
   X,
   LogIn,
+  LogOut,
   UserPlus,
 } from 'lucide-react';
 
@@ -43,6 +45,7 @@ const translations = {
     language: 'Language',
     collapse: 'Collapse sidebar',
     login: 'Sign In',
+    logout: 'Sign Out',
     register: 'Create Account',
   },
   mr: {
@@ -63,6 +66,7 @@ const translations = {
     language: 'भाषा',
     collapse: 'साइडबार बंद करा',
     login: 'प्रवेश करा',
+    logout: 'बाहेर पडा',
     register: 'खाते तयार करा',
   },
   hi: {
@@ -83,6 +87,7 @@ const translations = {
     language: 'भाषा',
     collapse: 'साइडबार छोटा करें',
     login: 'साइन इन करें',
+    logout: 'साइन आउट करें',
     register: 'खाता बनाएँ',
   },
 };
@@ -110,11 +115,41 @@ export default function Sidebar({
   setMobileOpen,
 }) {
   const location = useLocation();
+  const navigate = useNavigate();
   const { language, setLanguage } = useLanguage();
 
   const labels = translations[language] || translations.en;
+  const [isLoggedIn, setIsLoggedIn] = useState(() =>
+    Boolean(sessionStorage.getItem('gramsetu_token'))
+  );
+
+  useEffect(() => {
+    const syncAuth = () =>
+      setIsLoggedIn(Boolean(sessionStorage.getItem('gramsetu_token')));
+    syncAuth();
+    window.addEventListener('gramsetuAuthChanged', syncAuth);
+    window.addEventListener('gramsetuAuthExpired', syncAuth);
+    window.addEventListener('storage', syncAuth);
+    return () => {
+      window.removeEventListener('gramsetuAuthChanged', syncAuth);
+      window.removeEventListener('gramsetuAuthExpired', syncAuth);
+      window.removeEventListener('storage', syncAuth);
+    };
+  }, [location.pathname]);
 
   const closeMobile = () => setMobileOpen(false);
+
+  const handleLogout = () => {
+    try {
+      sessionStorage.removeItem('gramsetu_token');
+      sessionStorage.removeItem('gramsetu_user');
+    } catch {
+      // ignore
+    }
+    window.dispatchEvent(new Event('gramsetuAuthExpired'));
+    closeMobile();
+    navigate('/login', { replace: true });
+  };
 
   return (
     <>
@@ -219,25 +254,39 @@ export default function Sidebar({
         {/* Account and Language */}
         <div className="p-4 border-t border-white/10 space-y-2">
 
-          <Link
-            to="/login"
-            onClick={closeMobile}
-            title={collapsed ? labels.login : ''}
-            className="flex items-center gap-3 px-3 py-3 rounded-xl bg-[#C66B51] text-white hover:bg-[#D17D63] transition text-sm"
-          >
-            <LogIn size={19} />
-            {!collapsed && <span>{labels.login}</span>}
-          </Link>
+          {isLoggedIn ? (
+            <button
+              type="button"
+              onClick={handleLogout}
+              title={collapsed ? labels.logout : ''}
+              className="flex w-full items-center gap-3 px-3 py-3 rounded-xl bg-[#C66B51] text-white hover:bg-[#D17D63] transition text-sm"
+            >
+              <LogOut size={19} />
+              {!collapsed && <span>{labels.logout}</span>}
+            </button>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                onClick={closeMobile}
+                title={collapsed ? labels.login : ''}
+                className="flex items-center gap-3 px-3 py-3 rounded-xl bg-[#C66B51] text-white hover:bg-[#D17D63] transition text-sm"
+              >
+                <LogIn size={19} />
+                {!collapsed && <span>{labels.login}</span>}
+              </Link>
 
-          <Link
-            to="/register"
-            onClick={closeMobile}
-            title={collapsed ? labels.register : ''}
-            className="flex items-center gap-3 px-3 py-3 rounded-xl text-white/75 hover:bg-white/10 transition text-sm"
-          >
-            <UserPlus size={19} />
-            {!collapsed && <span>{labels.register}</span>}
-          </Link>
+              <Link
+                to="/register"
+                onClick={closeMobile}
+                title={collapsed ? labels.register : ''}
+                className="flex items-center gap-3 px-3 py-3 rounded-xl text-white/75 hover:bg-white/10 transition text-sm"
+              >
+                <UserPlus size={19} />
+                {!collapsed && <span>{labels.register}</span>}
+              </Link>
+            </>
+          )}
 
           {!collapsed && (
             <div className="pt-3 px-2">

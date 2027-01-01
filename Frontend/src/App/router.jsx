@@ -2,7 +2,6 @@
 import { createBrowserRouter } from 'react-router-dom';
 
 import MainLayout from '../components/layout/MainLayout';
-import ProtectedRoute from '../components/common/ProtectedRoute';
 
 import Home from '../features/dashboard/Home';
 import Login from '../features/authentication/Login';
@@ -41,19 +40,14 @@ const router = createBrowserRouter([
       { path: '/benefit-network', element: <BenefitNetwork /> },
       { path: '/nearby-centres', element: <CentresPage /> },
 
-      // Protected pages
-      {
-        element: <ProtectedRoute />,
-        children: [
-          { path: '/dashboard', element: <Dashboard /> },
-          { path: '/profile', element: <Profile /> },
-          { path: '/my-journey', element: <MyJourney /> },
-          { path: '/documents', element: <DocumentStudio /> },
-          { path: '/digilocker', element: <DigiLocker /> },
-          { path: '/my-applications', element: <MyApplications /> },
-          { path: '/saved-benefits', element: <SavedBenefits /> },
-        ],
-      },
+      // All main routes support Guest Mode; personal actions prompt login in-page
+      { path: '/dashboard', element: <Dashboard /> },
+      { path: '/profile', element: <Profile /> },
+      { path: '/my-journey', element: <MyJourney /> },
+      { path: '/documents', element: <DocumentStudio /> },
+      { path: '/digilocker', element: <DigiLocker /> },
+      { path: '/my-applications', element: <MyApplications /> },
+      { path: '/saved-benefits', element: <SavedBenefits /> },
     ],
   },
 ]);

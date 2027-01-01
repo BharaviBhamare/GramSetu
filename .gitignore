@@ -233,3 +233,7 @@ ai-engine/voice/samples/
 dependency_check/
 ai-engine/persistence_test_db/
 ai-engine/rag/test_vector_db/
+
+# Local runtime uploads & RAG index cache (do not commit user documents)
+data/private_uploads/
+data/rag_store/

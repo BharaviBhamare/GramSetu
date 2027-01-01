@@ -15,6 +15,7 @@ import {
 
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
+import { getSavedBenefits, getApplications, getJourneys } from '../../services/api';
 
 const dashboardContent = {
   en: {
@@ -42,8 +43,8 @@ const dashboardContent = {
     whatToDo: 'What would you like to do?',
     recentActivity: 'Recent Activity',
     activityDescription:
-      'Your recent GramSetu activity will appear here once activity tracking is connected.',
-    activityNote: 'Activity tracking will be added during backend integration.',
+      'Your recent GramSetu activity is synced when you are signed in.',
+    activityNote: 'Synced with your authenticated GramSetu account.',
     actions: [
       {
         title: 'Discover Benefits',
@@ -255,12 +256,39 @@ export default function Dashboard() {
   const [savedCount, setSavedCount] = useState(getSavedCount);
   const [applicationCount, setApplicationCount] =
     useState(getApplicationCount);
+  const [activeJourneyCount, setActiveJourneyCount] = useState(0);
+  const isGuest = !sessionStorage.getItem('gramsetu_token');
 
   useEffect(() => {
     const updateCounts = () => {
       setSavedCount(getSavedCount());
       setApplicationCount(getApplicationCount());
     };
+
+    const syncFromBackend = async () => {
+      const token = sessionStorage.getItem('gramsetu_token');
+      if (!token) return;
+      try {
+        const [savedRes, appRes, journeyRes] = await Promise.allSettled([
+          getSavedBenefits(),
+          getApplications(),
+          getJourneys(),
+        ]);
+        if (savedRes.status === 'fulfilled' && typeof savedRes.value?.total === 'number') {
+          setSavedCount((prev) => Math.max(prev, savedRes.value.total));
+        }
+        if (appRes.status === 'fulfilled' && typeof appRes.value?.total === 'number') {
+          setApplicationCount((prev) => Math.max(prev, appRes.value.total));
+        }
+        if (journeyRes.status === 'fulfilled' && typeof journeyRes.value?.total === 'number') {
+          setActiveJourneyCount(journeyRes.value.total);
+        }
+      } catch {
+        // Keep local counts if backend unreachable
+      }
+    };
+
+    syncFromBackend();
 
     window.addEventListener('savedBenefitsUpdated', updateCounts);
     window.addEventListener('applicationsUpdated', updateCounts);
@@ -303,6 +331,23 @@ export default function Dashboard() {
             </Link>
           </div>
         </section>
+
+        {/* Guest mode notice */}
+        {isGuest && (
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#7892B5]/25 bg-white/80 px-5 py-4">
+            <p className="text-sm text-[#202B45]/75">
+              You are browsing in Guest Mode. Sign in to sync personal journeys, documents, saved benefits, and applications across devices.
+            </p>
+            <Link
+              to="/login"
+              state={{ from: '/dashboard' }}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#202B45] px-4 py-2 text-xs font-semibold text-white hover:bg-[#C66B51] transition"
+            >
+              Sign In
+              <ArrowRight size={14} />
+            </Link>
+          </div>
+        )}
 
         {/* Overview Cards */}
         <section className="mt-12 grid sm:grid-cols-2 xl:grid-cols-3 gap-5">
@@ -440,7 +485,9 @@ export default function Dashboard() {
           </div>
 
           <p className="text-sm text-[#202B45]/55 mt-5">
-            {content.activityDescription}
+            {activeJourneyCount > 0
+              ? `${activeJourneyCount} active benefit journey(s) synced with your account.`
+              : content.activityDescription}
           </p>
 
           <p className="text-xs text-[#202B45]/40 mt-5">

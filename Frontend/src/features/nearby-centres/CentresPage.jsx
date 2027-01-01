@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -13,6 +13,7 @@ import {
   LocateFixed,
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { getCentres } from '../../services/api';
 
 const centreTypes = [
   {
@@ -165,6 +166,24 @@ export default function CentresPage() {
   const filteredCentres = centreTypes.filter((centre) => {
     return selectedType === 'all' || centre.id === selectedType;
   });
+
+  const [serverCentres, setServerCentres] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+    const trimmed = location.trim();
+    const params = trimmed ? { search: trimmed } : {};
+    getCentres(params)
+      .then((res) => {
+        if (active) setServerCentres(res.centres || []);
+      })
+      .catch(() => {
+        if (active) setServerCentres([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [location]);
 
   function openMapSearch(searchTerm) {
     const searchLocation = location.trim() || 'near me';
@@ -348,6 +367,28 @@ export default function CentresPage() {
             })}
           </div>
         </section>
+
+        {serverCentres.length > 0 && (
+          <section className="mt-12">
+            <div className="grid gap-5 md:grid-cols-2">
+              {serverCentres.map((centre) => (
+                <article
+                  key={centre.location_id}
+                  className="rounded-3xl border border-[#202B45]/10 bg-white/85 p-6"
+                >
+                  <p className="text-xs font-semibold uppercase tracking-widest text-[#C66B51]">
+                    {centre.location_type}
+                  </p>
+                  <h3 className="mt-2 text-lg font-semibold">{centre.location_name}</h3>
+                  <p className="mt-2 text-sm text-[#202B45]/60">{centre.address}</p>
+                  <p className="mt-1 text-xs text-[#202B45]/50">
+                    {centre.district}, {centre.state} {centre.pincode || ''}
+                  </p>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
 
         <div className="mt-10 flex items-start gap-3 rounded-2xl border border-[#7892B5]/20 bg-[#7892B5]/10 p-5">
           <Info size={21} className="mt-0.5 shrink-0 text-[#7892B5]" />

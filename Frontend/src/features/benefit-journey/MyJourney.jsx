@@ -15,6 +15,11 @@ import {
   Check,
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import {
+  getJourneys,
+  updateJourneyTask,
+  resetJourneyApi,
+} from '../../services/api';
 
 const STORAGE_KEY = 'gramsetu_journey_progress';
 
@@ -252,10 +257,57 @@ export default function MyJourney() {
   const content = translations[language] || translations.en;
 
   const [completedSteps, setCompletedSteps] = useState(readProgress);
+  const [serverJourneys, setServerJourneys] = useState([]);
+  const [journeyError, setJourneyError] = useState('');
+  const isGuest = !sessionStorage.getItem('gramsetu_token');
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(completedSteps));
   }, [completedSteps]);
+
+  // Fetch authenticated user's persisted benefit journeys from PostgreSQL
+  useEffect(() => {
+    const token = sessionStorage.getItem('gramsetu_token');
+    if (!token) return;
+    let active = true;
+
+    getJourneys()
+      .then((res) => {
+        if (!active) return;
+        setServerJourneys(res.journeys || []);
+      })
+      .catch(() => {
+        if (active) setJourneyError('');
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function toggleServerTask(journeyId, task) {
+    const nextStatus = task.task_status === 'completed' ? 'pending' : 'completed';
+    try {
+      const updated = await updateJourneyTask(journeyId, task.task_id, nextStatus);
+      setServerJourneys((prev) =>
+        prev.map((j) => (j.journey_id === journeyId ? updated : j))
+      );
+    } catch {
+      setJourneyError('Could not update journey task right now.');
+    }
+  }
+
+  async function resetServerJourney(journeyId) {
+    if (!window.confirm(content.resetConfirm)) return;
+    try {
+      const updated = await resetJourneyApi(journeyId);
+      setServerJourneys((prev) =>
+        prev.map((j) => (j.journey_id === journeyId ? updated : j))
+      );
+    } catch {
+      setJourneyError('Could not reset journey right now.');
+    }
+  }
 
   const completedCount = completedSteps.length;
   const progress = Math.round((completedCount / 5) * 100);
@@ -303,6 +355,22 @@ export default function MyJourney() {
         <p className="mt-5 max-w-2xl leading-relaxed text-[#202B45]/60">
           {content.description}
         </p>
+
+        {isGuest && (
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#7892B5]/25 bg-white/80 px-5 py-4">
+            <p className="text-sm text-[#202B45]/75">
+              Viewing Guest Mode roadmap. Sign in to create and save your personal benefit journey.
+            </p>
+            <Link
+              to="/login"
+              state={{ from: '/my-journey' }}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#202B45] px-4 py-2 text-xs font-semibold text-white hover:bg-[#C66B51] transition"
+            >
+              Sign In
+              <ArrowRight size={14} />
+            </Link>
+          </div>
+        )}
 
         <section className="mt-10 rounded-3xl border border-[#202B45]/10 bg-white/85 p-7 md:p-9">
           <div className="flex flex-wrap items-center justify-between gap-4">
@@ -453,6 +521,80 @@ export default function MyJourney() {
             })}
           </div>
         </section>
+
+        {journeyError && (
+          <div className="mt-6 rounded-2xl border border-[#C66B51]/30 bg-[#C66B51]/10 px-5 py-3 text-sm text-[#202B45]">
+            {journeyError}
+          </div>
+        )}
+
+        {serverJourneys.length > 0 && (
+          <section className="mt-12 space-y-5">
+            {serverJourneys.map((journey) => (
+              <article
+                key={journey.journey_id}
+                className="rounded-3xl border border-[#202B45]/10 bg-white/85 p-6 md:p-8"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-widest text-[#C66B51]">
+                      {content.eyebrow}
+                    </p>
+                    <h3 className="mt-1 text-xl font-semibold">
+                      {journey.journey_title}
+                    </h3>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <span className="rounded-full bg-[#F4EBDD] px-3 py-1.5 text-xs font-semibold text-[#202B45]">
+                      {journey.progress?.percentage ?? 0}%
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => resetServerJourney(journey.journey_id)}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#C66B51] hover:text-[#202B45]"
+                    >
+                      <RotateCcw size={14} />
+                      {content.reset}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-[#202B45]/10">
+                  <div
+                    className="h-full rounded-full bg-[#789276] transition-all duration-300"
+                    style={{ width: `${journey.progress?.percentage ?? 0}%` }}
+                  />
+                </div>
+
+                <div className="mt-5 space-y-2.5">
+                  {(journey.tasks || []).map((task) => {
+                    const done = task.task_status === 'completed';
+                    return (
+                      <button
+                        key={task.task_id}
+                        type="button"
+                        onClick={() => toggleServerTask(journey.journey_id, task)}
+                        className={`flex w-full items-center gap-3 rounded-2xl border p-3.5 text-left transition ${
+                          done
+                            ? 'border-[#789276]/40 bg-[#789276]/[0.07]'
+                            : 'border-[#202B45]/10 bg-white hover:border-[#C66B51]/40'
+                        }`}
+                      >
+                        {done ? (
+                          <CheckCircle2 size={18} className="shrink-0 text-[#789276]" />
+                        ) : (
+                          <Circle size={18} className="shrink-0 text-[#202B45]/30" />
+                        )}
+                        <span className="text-sm font-medium">{task.task_title}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </article>
+            ))}
+          </section>
+        )}
 
         <section className="mt-12 rounded-3xl bg-[#202B45] p-8 text-white md:p-10">
           <h2 className="text-2xl font-semibold">

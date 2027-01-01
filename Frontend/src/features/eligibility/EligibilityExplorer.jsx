@@ -13,6 +13,7 @@ import {
   MapPin,
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { checkEligibility, createJourney } from '../../services/api';
 
 const schemes = [
   {
@@ -330,6 +331,37 @@ export default function EligibilityExplorer() {
   const [area, setArea] = useState('');
   const [searched, setSearched] = useState(false);
   const [savedBenefits, setSavedBenefits] = useState(readSavedBenefits);
+  const [backendResults, setBackendResults] = useState([]);
+  const [journeyMsg, setJourneyMsg] = useState('');
+
+  async function handleStartJourney(schemeId) {
+    setJourneyMsg('');
+    try {
+      await createJourney(schemeId);
+      setJourneyMsg('Benefit journey added to My Journey.');
+    } catch {
+      setJourneyMsg('Please sign in to start and save a Benefit Journey.');
+    }
+  }
+
+  async function runEligibilityCheck() {
+    setSearched(true);
+    const incomeMap = { 'Below ₹1 lakh': 95000, 'Below ₹2.5 lakh': 240000 };
+    const ageMap = { 'Under 18': 16, '18–25': 22, '26–59': 40, '60+': 65 };
+    try {
+      const res = await checkEligibility({
+        age: ageMap[age] || undefined,
+        occupation: occupation ? occupation.toLowerCase() : undefined,
+        annual_income: incomeMap[income] || undefined,
+        residence_type: area ? area.toLowerCase() : undefined,
+        is_farmer: occupation === 'Farmer' ? true : undefined,
+        is_student: occupation === 'Student' ? true : undefined,
+      });
+      setBackendResults(res.results || []);
+    } catch {
+      setBackendResults([]);
+    }
+  }
 
   const results = useMemo(() => {
     if (!searched) return [];
@@ -533,7 +565,7 @@ export default function EligibilityExplorer() {
 
           <div className="mt-8 flex flex-wrap gap-3">
             <button
-              onClick={() => setSearched(true)}
+              onClick={runEligibilityCheck}
               className="inline-flex items-center gap-2 rounded-xl bg-[#202B45] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#344563]"
             >
               <Search size={17} />
@@ -552,6 +584,83 @@ export default function EligibilityExplorer() {
 
         {searched && (
           <section className="mt-12">
+            {backendResults.length > 0 && (
+              <div className="mb-8 rounded-3xl border border-[#202B45]/10 bg-white/85 p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-semibold uppercase tracking-widest text-[#C66B51]">
+                    Explainable Rule Check ({backendResults.length})
+                  </p>
+                  {journeyMsg && (
+                    <span className="text-xs font-medium text-[#789276]">{journeyMsg}</span>
+                  )}
+                </div>
+                <div className="mt-4 grid gap-4 md:grid-cols-2">
+                  {backendResults.map((item) => (
+                    <div
+                      key={item.scheme_id}
+                      className="rounded-2xl border border-[#202B45]/10 bg-[#F4EBDD]/50 p-5"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-xs font-semibold uppercase text-[#C66B51]">
+                          {item.status.replace(/_/g, ' ')}
+                        </p>
+                        <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] text-[#202B45]/70">
+                          {item.is_verified ? 'Verified source' : 'Pending verification'}
+                        </span>
+                      </div>
+                      <h3 className="mt-2 text-sm font-semibold">{item.scheme_name}</h3>
+                      <p className="mt-1 text-xs text-[#202B45]/65 leading-relaxed">{item.explanation}</p>
+
+                      {item.matched_rules?.length > 0 && (
+                        <p className="mt-2 text-[11px] text-[#789276]">
+                          Matched: {item.matched_rules.join(', ')}
+                        </p>
+                      )}
+                      {item.failed_rules?.length > 0 && (
+                        <p className="mt-1 text-[11px] text-[#C66B51]">
+                          Not met: {item.failed_rules.join(', ')}
+                        </p>
+                      )}
+                      {item.missing_fields?.length > 0 && (
+                        <p className="mt-1 text-[11px] text-[#202B45]/55">
+                          Missing info: {item.missing_fields.join(', ')}
+                        </p>
+                      )}
+
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleStartJourney(item.scheme_id)}
+                          className="rounded-xl bg-[#202B45] px-3 py-2 text-xs font-semibold text-white hover:bg-[#C66B51] transition"
+                        >
+                          Start Journey
+                        </button>
+                        {(item.status === 'ineligible' || item.failed_rules?.length > 0) && (
+                          <Link
+                            to="/benefit-network"
+                            state={{ openTool: 'alternatives', schemeId: item.scheme_id }}
+                            className="rounded-xl border border-[#C66B51]/40 bg-[#C66B51]/10 px-3 py-2 text-xs font-semibold text-[#C66B51] hover:bg-[#C66B51] hover:text-white transition"
+                          >
+                            {language === 'mr' ? 'पर्याय शोधा' : language === 'hi' ? 'विकल्प खोजें' : 'Why Not Eligible?'}
+                          </Link>
+                        )}
+                        {item.official_source && (
+                          <a
+                            href={item.official_source}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="rounded-xl border border-[#202B45]/15 bg-white px-3 py-2 text-xs font-semibold text-[#202B45] hover:border-[#C66B51] transition"
+                          >
+                            Official Portal
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <p className="text-sm font-semibold uppercase tracking-widest text-[#C66B51]">

@@ -171,6 +171,14 @@ class UserQueryHandler:
         ]):
             return "education"
 
+        # Government scheme (check BEFORE generic agriculture/education keywords)
+        if any(x in q for x in [
+            "government scheme", "government schemes", "scheme", "schemes",
+            "yojana", "pm kisan", "pm-kisan", "ladki bahin", "lek ladki",
+            "सरकारी योजना", "शासकीय योजना", "योजना", "अनुदान", "सरकारी मदत",
+        ]):
+            return "government_scheme"
+
         # Agriculture
         if any(x in q for x in [
             "शेती", "पीक", "कापूस", "कापस",
@@ -356,6 +364,9 @@ class UserQueryHandler:
                 "goodbye":
                     "धन्यवाद! पुन्हा भेटूया. तुमचा दिवस चांगला जावो!",
 
+                "government_scheme":
+                    "मी तुम्हाला उपलब्ध शासकीय योजना, पात्रता अटी आणि आवश्यक कागदपत्रांबद्दल मार्गदर्शन करू शकतो. कृपया विशिष्ट योजनेचे नाव किंवा तुमची गरज सांगा.",
+
                 "agriculture":
                     "नक्कीच! मी तुम्हाला शेतीविषयक माहिती देऊ शकतो. तुम्हाला कोणत्या पिकाची माहिती हवी आहे?",
 
@@ -382,6 +393,9 @@ class UserQueryHandler:
                 "goodbye":
                     "धन्यवाद! फिर मिलेंगे।",
 
+                "government_scheme":
+                    "मैं उपलब्ध सरकारी योजनाओं, पात्रता शर्तों और आवश्यक दस्तावेज़ों के बारे में मार्गदर्शन कर सकता हूँ। कृपया किसी विशेष योजना का नाम या अपनी आवश्यकता बताएं।",
+
                 "agriculture":
                     "बिल्कुल! मैं आपको खेती की जानकारी दे सकता हूँ। आपको किस फसल की जानकारी चाहिए?",
 
@@ -407,6 +421,9 @@ class UserQueryHandler:
 
                 "goodbye":
                     "Goodbye! Have a wonderful day.",
+
+                "government_scheme":
+                    "I can help you explore government schemes, eligibility rules, and required documents based on available GramSetu records. Please ask about a specific scheme or describe your situation.",
 
                 "agriculture":
                     "Sure! I can help you with farming information. Which crop would you like to know about?",
@@ -687,7 +704,13 @@ class UserQueryHandler:
     # MAIN QUERY HANDLER
     # --------------------------------------------------
 
-    def handle_query(self, user_id, query):
+    def handle_query(
+        self,
+        user_id,
+        query,
+        preferred_language=None,
+        rag_result=None,
+    ):
 
         try:
             if not isinstance(user_id, str) or not user_id.strip():
@@ -700,15 +723,50 @@ class UserQueryHandler:
 
             analysis = self.analyze_query(query)
 
+            if preferred_language in ("en", "mr", "hi") and analysis["intent"] == "general_query":
+                analysis["language"] = preferred_language
+            elif preferred_language in ("en", "mr", "hi") and not re.search(r"[\u0900-\u097F]", query):
+                # Honor UI language only when query has no explicit Devanagari override
+                analysis["language"] = preferred_language
+
             routing = self.route_tool(
                 query,
                 analysis
             )
 
-            ai_response = self.generate_response(
-                query,
-                analysis
-            )
+            citations = []
+            provider = "rule_based"
+            grounded = False
+
+            if isinstance(rag_result, dict):
+                if rag_result.get("success") is False:
+                    return {
+                        "success": False,
+                        "user_id": user_id,
+                        "user_query": query,
+                        "language": analysis["language"],
+                        "citations": rag_result.get("citations", []),
+                        "provider": rag_result.get("provider"),
+                        "error": rag_result.get(
+                            "error",
+                            "AI service is currently unavailable."
+                        ),
+                    }
+                if rag_result.get("grounded") and rag_result.get("answer"):
+                    ai_response = rag_result["answer"]
+                    citations = rag_result.get("citations", [])
+                    provider = rag_result.get("provider", "extractive_rag")
+                    grounded = True
+                else:
+                    ai_response = self.generate_response(
+                        query,
+                        analysis
+                    )
+            else:
+                ai_response = self.generate_response(
+                    query,
+                    analysis
+                )
 
             followups = self.generate_followups(
                 query,
@@ -748,6 +806,9 @@ class UserQueryHandler:
                 "tool_description": routing["description"],
                 "tool_confidence": routing["confidence"],
                 "ai_response": ai_response,
+                "citations": citations,
+                "provider": provider,
+                "grounded": grounded,
                 "follow_up_questions": followups,
                 "conversation_messages": conversation["history"],
                 "total_messages": conversation["total_messages"]
@@ -776,11 +837,13 @@ user_query_handler = UserQueryHandler()
 # PUBLIC FUNCTIONS
 # --------------------------------------------------
 
-def handle_user_query(user_id, query):
+def handle_user_query(user_id, query, preferred_language=None, rag_result=None):
 
     return user_query_handler.handle_query(
         user_id,
-        query
+        query,
+        preferred_language=preferred_language,
+        rag_result=rag_result,
     )
 
 

@@ -14,8 +14,18 @@ import {
   RotateCcw,
   MapPin,
   LockKeyhole,
+  Upload,
+  Trash2,
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import {
+  getDocuments,
+  uploadDocument,
+  deleteDocument,
+  getSchemes,
+  getDocumentReadiness,
+  analyzeRejection,
+} from '../../services/api';
 
 const schemeDocuments = {
   education: {
@@ -398,6 +408,20 @@ export default function DocumentStudio() {
 
   const [selectedScheme, setSelectedScheme] = useState('education');
   const [checklists, setChecklists] = useState(readChecklists);
+  const [uploadedDocs, setUploadedDocs] = useState([]);
+  const [uploading, setUploading] = useState(false);
+  const [docError, setDocError] = useState('');
+  const [docSuccess, setDocSuccess] = useState('');
+  const [dbSchemes, setDbSchemes] = useState([]);
+  const [readinessSchemeId, setReadinessSchemeId] = useState('');
+  const [readiness, setReadiness] = useState(null);
+  const [rejectionText, setRejectionText] = useState('');
+  const [rejectionCategory, setRejectionCategory] = useState('');
+  const [rejectionSchemeId, setRejectionSchemeId] = useState('');
+  const [rejectionResult, setRejectionResult] = useState(null);
+  const [rejectionLoading, setRejectionLoading] = useState(false);
+  const [rejectionError, setRejectionError] = useState('');
+  const isGuest = !sessionStorage.getItem('gramsetu_token');
 
   const currentScheme = schemeDocuments[selectedScheme];
   const completedDocuments = checklists[selectedScheme] || [];
@@ -405,6 +429,118 @@ export default function DocumentStudio() {
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(checklists));
   }, [checklists]);
+
+  useEffect(() => {
+    let active = true;
+    getSchemes({ include_unverified: true, limit: 50 })
+      .then((res) => {
+        if (!active) return;
+        const rows = res.schemes || [];
+        setDbSchemes(rows);
+        if (rows.length > 0) {
+          setReadinessSchemeId((prev) => prev || rows[0].scheme_id);
+        }
+      })
+      .catch(() => {});
+
+    const token = sessionStorage.getItem('gramsetu_token');
+    if (token) {
+      getDocuments()
+        .then((res) => {
+          if (active) setUploadedDocs(res.documents || []);
+        })
+        .catch(() => {
+          // Keep existing checklist view usable if backend is offline
+        });
+    }
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const token = sessionStorage.getItem('gramsetu_token');
+    if (!token || !readinessSchemeId) return;
+    let active = true;
+    getDocumentReadiness(readinessSchemeId)
+      .then((res) => {
+        if (active) setReadiness(res);
+      })
+      .catch(() => {
+        if (active) setReadiness(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [readinessSchemeId, uploadedDocs]);
+
+  async function handleFileUpload(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    setDocError('');
+    setDocSuccess('');
+    setUploading(true);
+    try {
+      const result = await uploadDocument(file, 'auto', true);
+      setUploadedDocs((prev) => {
+        const exists = prev.some((d) => d.document_id === result.document_id);
+        return exists
+          ? prev.map((d) => (d.document_id === result.document_id ? result : d))
+          : [result, ...prev];
+      });
+      setDocSuccess(
+        result.duplicate
+          ? `${result.document_name} is already uploaded.`
+          : `${result.document_name} processed (${result.document_type}).`
+      );
+    } catch (err) {
+      const detail = err.response?.data?.detail;
+      setDocError(
+        typeof detail === 'string'
+          ? detail
+          : 'Document upload failed. Check file format and backend status.'
+      );
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function handleDeleteDoc(documentId) {
+    try {
+      await deleteDocument(documentId);
+      setUploadedDocs((prev) => prev.filter((d) => d.document_id !== documentId));
+    } catch {
+      setDocError('Could not remove document.');
+    }
+  }
+
+  async function handleAnalyzeRejection(e) {
+    e.preventDefault();
+    if (!rejectionText.trim()) return;
+    setRejectionError('');
+    setRejectionLoading(true);
+    try {
+      const res = await analyzeRejection({
+        rejection_text: rejectionText.trim(),
+        reason_category: rejectionCategory || undefined,
+        scheme_id: rejectionSchemeId || undefined,
+        language,
+      });
+      setRejectionResult(res);
+    } catch {
+      setRejectionError(
+        language === 'mr'
+          ? 'विश्लेषण करताना त्रुटी आली. कृपया बॅकएंड सुरू असल्याची खात्री करा.'
+          : language === 'hi'
+          ? 'विश्लेषण करते समय त्रुटि हुई। कृपया बैकएंड की जाँच करें।'
+          : 'Could not analyze rejection reason. Please make sure the backend is running.'
+      );
+    } finally {
+      setRejectionLoading(false);
+    }
+  }
 
   const progress = useMemo(() => {
     return Math.round(
@@ -628,6 +764,270 @@ export default function DocumentStudio() {
               })}
             </div>
           </div>
+        </section>
+
+        <section className="mt-10 rounded-3xl border border-[#202B45]/10 bg-white/85 p-6 md:p-9">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#7892B5]/15 text-[#7892B5]">
+                <Upload size={22} />
+              </div>
+              <div>
+                <h2 className="text-xl font-semibold">Document Intelligence</h2>
+                <p className="text-xs text-[#202B45]/55 mt-0.5">
+                  PDF, DOCX, TXT, PNG, JPG — OCR &amp; readiness check (not official verification)
+                </p>
+              </div>
+            </div>
+
+            {isGuest ? (
+              <Link
+                to="/login"
+                state={{ from: '/documents' }}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#202B45] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#C66B51]"
+              >
+                <Upload size={16} />
+                Sign In to Upload
+              </Link>
+            ) : (
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#202B45] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#C66B51]">
+                <Upload size={16} />
+                {uploading ? 'Processing...' : 'Upload Document'}
+                <input
+                  type="file"
+                  accept=".pdf,.docx,.txt,.png,.jpg,.jpeg"
+                  onChange={handleFileUpload}
+                  disabled={uploading}
+                  className="hidden"
+                />
+              </label>
+            )}
+          </div>
+
+          {docError && (
+            <p className="mt-4 rounded-xl border border-[#C66B51]/30 bg-[#C66B51]/10 px-4 py-3 text-sm text-[#202B45]">
+              {docError}
+            </p>
+          )}
+          {docSuccess && (
+            <p className="mt-4 rounded-xl border border-[#789276]/40 bg-[#789276]/10 px-4 py-3 text-sm text-[#202B45]">
+              {docSuccess}
+            </p>
+          )}
+
+          {uploadedDocs.length > 0 && (
+            <div className="mt-6 space-y-3">
+              {uploadedDocs.map((doc) => {
+                const warnings = doc.ocr_result?.extracted_data?.quality?.warnings || [];
+                const fields = doc.ocr_result?.extracted_data?.fields || {};
+                const fieldKeys = Object.keys(fields);
+                return (
+                  <div
+                    key={doc.document_id}
+                    className="rounded-2xl border border-[#202B45]/10 bg-white p-4"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold">{doc.document_name}</p>
+                        <p className="mt-1 text-xs text-[#202B45]/55">
+                          Type: {doc.document_type} • Status: {doc.document_status}
+                          {doc.ocr_result?.ocr_engine ? ` • Engine: ${doc.ocr_result.ocr_engine}` : ''}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteDoc(doc.document_id)}
+                        aria-label={`Remove ${doc.document_name}`}
+                        className="rounded-xl p-2 text-[#202B45]/45 transition hover:bg-[#C66B51]/10 hover:text-[#C66B51]"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
+                    {fieldKeys.length > 0 && (
+                      <p className="mt-2 text-xs text-[#789276]">
+                        Detected fields: {fieldKeys.join(', ')}
+                      </p>
+                    )}
+                    {warnings.length > 0 && (
+                      <p className="mt-1 text-xs text-[#C66B51]">
+                        {warnings[0]}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {dbSchemes.length > 0 && !isGuest && (
+            <div className="mt-6 border-t border-[#202B45]/10 pt-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm font-semibold">Scheme Readiness Check</p>
+                <select
+                  value={readinessSchemeId}
+                  onChange={(e) => setReadinessSchemeId(e.target.value)}
+                  className="rounded-xl border border-[#202B45]/15 bg-[#F4EBDD]/50 px-3 py-2 text-xs outline-none focus:border-[#C66B51]"
+                >
+                  {dbSchemes.map((s) => (
+                    <option key={s.scheme_id} value={s.scheme_id}>
+                      {s.scheme_name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {readiness && (
+                <div className="mt-3 rounded-2xl bg-[#F4EBDD]/70 p-4">
+                  <p className="text-xs font-semibold text-[#202B45]">
+                    {readiness.available_count} / {readiness.total_required} document types uploaded ({readiness.readiness_percentage}%)
+                  </p>
+                  <p className="mt-1 text-xs text-[#202B45]/60">{readiness.message}</p>
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+
+        {/* Innovation: Application Rejection Analyzer */}
+        <section className="mt-10 rounded-3xl border border-[#202B45]/10 bg-white/85 p-6 md:p-9">
+          <div className="flex items-center gap-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#C66B51]/10 text-[#C66B51]">
+              <ShieldCheck size={22} />
+            </div>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#C66B51]">
+                {language === 'mr' ? 'अर्ज दुरुस्ती मदत' : language === 'hi' ? 'आवेदन सुधार सहायता' : 'Application Support'}
+              </p>
+              <h2 className="text-xl font-semibold">
+                {language === 'mr'
+                  ? 'अर्ज नाकारण्याचे कारण विश्लेषक'
+                  : language === 'hi'
+                  ? 'आवेदन अस्वीकृति विश्लेषक'
+                  : 'Application Rejection Analyzer'}
+              </h2>
+            </div>
+          </div>
+
+          <p className="mt-3 text-xs leading-relaxed text-[#202B45]/60">
+            {language === 'mr'
+              ? 'पोर्टलवरील नकार संदेश किंवा कारण येथे पेस्ट करा. GramSetu संभाव्य त्रुटी, दुरुस्तीच्या पायऱ्या आणि योजनेची कागदपत्र यादी दाखवेल.'
+              : language === 'hi'
+              ? 'पोर्टल पर मिला अस्वीकृति संदेश या कारण यहाँ लिखें। GramSetu संभावित समस्या, सुधार के कदम और दस्तावेज़ सूची दिखाएगा।'
+              : 'Paste the rejection message or remark from a government portal to identify likely causes, fix steps, and required scheme documents. Works without login; nothing is stored.'}
+          </p>
+
+          <form onSubmit={handleAnalyzeRejection} className="mt-5 space-y-4">
+            <textarea
+              rows={3}
+              value={rejectionText}
+              onChange={(e) => setRejectionText(e.target.value)}
+              placeholder={
+                language === 'mr'
+                  ? 'उदा. Aadhaar name mismatch / Bank NPCI DBT not seeded / Blurred income certificate...'
+                  : language === 'hi'
+                  ? 'उदा. Aadhaar e-KYC pending / Bank IFSC mismatch / Expired income certificate...'
+                  : 'e.g. "Application rejected: Aadhaar name mismatch and NPCI DBT not linked to bank account"'
+              }
+              className="w-full rounded-2xl border border-[#202B45]/15 bg-[#F4EBDD]/50 px-4 py-3 text-sm outline-none focus:border-[#C66B51]"
+            />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <select
+                value={rejectionCategory}
+                onChange={(e) => setRejectionCategory(e.target.value)}
+                className="rounded-xl border border-[#202B45]/15 bg-[#F4EBDD]/50 px-3 py-2.5 text-xs outline-none focus:border-[#C66B51]"
+              >
+                <option value="">
+                  {language === 'mr' ? 'कारण प्रकार निवडा (ऐच्छिक)' : language === 'hi' ? 'कारण श्रेणी चुनें (वैकल्पिक)' : 'Select reason category (optional)'}
+                </option>
+                <option value="aadhaar_ekyc">Aadhaar / e-KYC</option>
+                <option value="bank_dbt">Bank / IFSC / NPCI-DBT</option>
+                <option value="income_domicile_caste">Income / Domicile / Caste Certificate</option>
+                <option value="land_record">Land Record (7/12 / Khasra)</option>
+                <option value="incomplete_quality">Blurred / Incomplete Document</option>
+                <option value="eligibility_or_duplicate">Eligibility / Duplicate Application</option>
+              </select>
+
+              <select
+                value={rejectionSchemeId}
+                onChange={(e) => setRejectionSchemeId(e.target.value)}
+                className="rounded-xl border border-[#202B45]/15 bg-[#F4EBDD]/50 px-3 py-2.5 text-xs outline-none focus:border-[#C66B51]"
+              >
+                <option value="">
+                  {language === 'mr' ? 'योजना निवडा (ऐच्छिक)' : language === 'hi' ? 'योजना चुनें (वैकल्पिक)' : 'Cross-check with scheme (optional)'}
+                </option>
+                {dbSchemes.map((s) => (
+                  <option key={s.scheme_id} value={s.scheme_id}>
+                    {s.scheme_name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <button
+              type="submit"
+              disabled={!rejectionText.trim() || rejectionLoading}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#202B45] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#C66B51] disabled:opacity-40"
+            >
+              <Sparkles size={16} />
+              {rejectionLoading
+                ? '...'
+                : language === 'mr'
+                ? 'कारणाचे विश्लेषण करा'
+                : language === 'hi'
+                ? 'कारण का विश्लेषण करें'
+                : 'Analyze Rejection'}
+            </button>
+          </form>
+
+          {rejectionError && (
+            <p className="mt-4 rounded-xl border border-[#C66B51]/30 bg-[#C66B51]/10 px-4 py-3 text-xs text-[#202B45]">
+              {rejectionError}
+            </p>
+          )}
+
+          {rejectionResult && (
+            <div className="mt-5 space-y-3 rounded-2xl border border-[#202B45]/10 bg-[#F4EBDD]/60 p-5">
+              {rejectionResult.detected_causes?.length > 0 ? (
+                rejectionResult.detected_causes.map((c) => (
+                  <div key={c.code} className="rounded-xl bg-white p-4">
+                    <p className="text-sm font-semibold text-[#C66B51]">{c.cause}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-[#202B45]/75">{c.fix_step}</p>
+                  </div>
+                ))
+              ) : (
+                <p className="text-xs leading-relaxed text-[#202B45]/75">
+                  {rejectionResult.general_guidance}
+                </p>
+              )}
+
+              {rejectionResult.scheme_document_checklist?.length > 0 && (
+                <div className="rounded-xl bg-white p-4">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#202B45]/60">
+                    {rejectionResult.scheme_name} — {language === 'mr' ? 'आवश्यक कागदपत्रे' : language === 'hi' ? 'आवश्यक दस्तावेज़' : 'Recorded Document Checklist'}
+                  </p>
+                  <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-[#202B45]/75">
+                    {rejectionResult.scheme_document_checklist.map((doc) => (
+                      <li key={doc.name}>
+                        {doc.name} {doc.mandatory ? '(Mandatory)' : '(Optional)'}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <p className="text-[11px] text-[#202B45]/55">{rejectionResult.disclaimer}</p>
+                {rejectionResult.official_portal_url && (
+                  <a
+                    href={rejectionResult.official_portal_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-full bg-[#202B45] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#C66B51] transition"
+                  >
+                    {language === 'mr' ? 'अधिकृत पोर्टल' : language === 'hi' ? 'आधिकारिक पोर्टल' : 'Open Official Portal'}
+                  </a>
+                )}
+              </div>
+            </div>
+          )}
         </section>
 
         <section className="mt-10 grid gap-5 sm:grid-cols-2">

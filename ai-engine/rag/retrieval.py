@@ -1,109 +1,125 @@
 """
-GramSetu - Document Retrieval Module
+GramSetu AI - RAG Retrieval Module
 
-This module retrieves relevant document chunks
-from the SQLite vector store based on a user query.
+Indexes documents/scheme records into the single VectorStore and retrieves
+only relevant chunks within permitted namespaces (preventing cross-user leaks
+and unrelated context injection).
 """
 
-from vector_store import VectorStore
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+from .text_chunker import chunk_text
+from .text_extractor import clean_text, extract_text_from_file
+from .vector_store import vector_store
 
 
-class Retriever:
-    """
-    Retrieves relevant document chunks using
-    embedding-based similarity search.
-    """
+def index_document_file(
+    file_path: str | Path,
+    doc_id: str,
+    namespace: str = "public",
+    extra_metadata: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Ingest PDF/DOCX/TXT document into the vector store."""
+    extracted = extract_text_from_file(file_path)
+    if not extracted.get("success"):
+        return {
+            "success": False,
+            "doc_id": doc_id,
+            "chunks_indexed": 0,
+            "error": extracted.get("error", "Text extraction failed."),
+        }
 
-    def __init__(self, vector_store: VectorStore):
-        """
-        Initialize the retriever.
+    meta = {
+        "source_title": extracted["file_name"],
+        "file_type": extracted["file_type"],
+        "source_type": "document",
+        **(extra_metadata or {}),
+    }
+    chunks = chunk_text(extracted["text"], metadata=meta)
+    count = vector_store.upsert_chunks(doc_id=doc_id, chunks=chunks, namespace=namespace)
+    return {
+        "success": count > 0,
+        "doc_id": doc_id,
+        "namespace": namespace,
+        "chunks_indexed": count,
+        "file_name": extracted["file_name"],
+        "character_count": extracted["character_count"],
+    }
 
-        Args:
-            vector_store: Initialized SQLite VectorStore.
-        """
 
-        if not isinstance(vector_store, VectorStore):
-            raise TypeError(
-                "vector_store must be an instance of VectorStore."
-            )
+def index_raw_text(
+    doc_id: str,
+    text: str,
+    source_title: str,
+    namespace: str = "public",
+    source_url: Optional[str] = None,
+    source_type: str = "scheme",
+    extra_metadata: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Index cleaned raw text (e.g. OCR output or verified scheme record)."""
+    cleaned = clean_text(text)
+    if not cleaned:
+        return {
+            "success": False,
+            "doc_id": doc_id,
+            "chunks_indexed": 0,
+            "error": "No readable text provided for indexing.",
+        }
 
-        self.vector_store = vector_store
+    meta: Dict[str, Any] = {
+        "source_title": source_title,
+        "source_type": source_type,
+        **(extra_metadata or {}),
+    }
+    if source_url:
+        meta["source_url"] = source_url
 
-    # --------------------------------------------------
-    # RETRIEVE DOCUMENTS
-    # --------------------------------------------------
+    chunks = chunk_text(cleaned, metadata=meta)
+    count = vector_store.upsert_chunks(doc_id=doc_id, chunks=chunks, namespace=namespace)
+    return {
+        "success": count > 0,
+        "doc_id": doc_id,
+        "namespace": namespace,
+        "chunks_indexed": count,
+    }
 
-    def retrieve(self, query: str, top_k: int = 5):
-        """
-        Retrieve the most relevant document chunks.
 
-        Args:
-            query: User's question or search query.
-            top_k: Maximum number of results.
+def retrieve_relevant_chunks(
+    query: str,
+    user_id: Optional[str] = None,
+    include_public: bool = True,
+    top_k: int = 5,
+    min_score: float = 0.2,
+) -> Dict[str, Any]:
+    """Retrieve relevant chunks scoped strictly to public + the requesting user's namespace."""
+    if not isinstance(query, str) or not query.strip():
+        return {"success": False, "chunks": [], "error": "Query cannot be empty."}
 
-        Returns:
-            List of relevant document chunks.
-        """
+    namespaces: List[str] = []
+    if include_public:
+        namespaces.append("public")
+    if user_id:
+        namespaces.append(f"user:{user_id}")
 
-        if not isinstance(query, str) or not query.strip():
-            raise ValueError("Query cannot be empty.")
-
-        if not isinstance(top_k, int) or isinstance(top_k, bool):
-            raise TypeError("top_k must be an integer.")
-
-        if top_k <= 0:
-            raise ValueError("top_k must be greater than zero.")
-
-        # Search the SQLite vector database
-        results = self.vector_store.search(
+    try:
+        hits = vector_store.search(
             query=query.strip(),
-            top_k=top_k
+            namespaces=namespaces,
+            top_k=top_k,
+            min_score=min_score,
         )
-
-        return results
-
-    # --------------------------------------------------
-    # RETRIEVE WITH SIMILARITY THRESHOLD
-    # --------------------------------------------------
-
-    def retrieve_with_threshold(
-        self,
-        query: str,
-        top_k: int = 5,
-        min_similarity: float = 0.3
-    ):
-        """
-        Retrieve document chunks above a minimum
-        similarity score.
-
-        Args:
-            query: User's question.
-            top_k: Maximum number of results.
-            min_similarity: Minimum cosine similarity.
-
-        Returns:
-            Filtered list of relevant document chunks.
-        """
-
-        if not isinstance(min_similarity, (int, float)):
-            raise TypeError(
-                "min_similarity must be a number."
-            )
-
-        if not 0 <= min_similarity <= 1:
-            raise ValueError(
-                "min_similarity must be between 0 and 1."
-            )
-
-        results = self.retrieve(
-            query=query,
-            top_k=top_k
-        )
-
-        filtered_results = [
-            result
-            for result in results
-            if result["similarity"] >= min_similarity
-        ]
-
-        return filtered_results
+        return {
+            "success": True,
+            "chunks": hits,
+            "total_found": len(hits),
+            "namespaces": namespaces,
+            "vector_backend": vector_store.backend,
+        }
+    except Exception as exc:
+        return {
+            "success": False,
+            "chunks": [],
+            "total_found": 0,
+            "error": f"Retrieval failed: {exc}",
+        }

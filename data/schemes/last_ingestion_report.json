@@ -1,0 +1,328 @@
+{
+  "ran_at": "2026-12-29T09:50:50.841157+00:00",
+  "catalog_path": "C:\\VYOM\\GramSetu\\data\\schemes\\verified_schemes_catalog.json",
+  "dry_run": false,
+  "validate_urls": true,
+  "discovered": 32,
+  "imported": 25,
+  "updated": 3,
+  "skipped": 0,
+  "failed": 4,
+  "direct_forms_added": 2,
+  "direct_forms_rejected": 0,
+  "url_checks": {
+    "checked": 38,
+    "ok": 19,
+    "unreachable": 19,
+    "details": [
+      {
+        "url": "https://pmkisan.gov.in/",
+        "ok": false,
+        "status_code": null,
+        "final_url": null,
+        "error": "ConnectError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1010)"
+      },
+      {
+        "url": "https://pmkisan.gov.in/RegistrationFormNew.aspx",
+        "ok": false,
+        "status_code": null,
+        "final_url": null,
+        "error": "ConnectError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1010)"
+      },
+      {
+        "url": "https://ladakibahin.maharashtra.gov.in/",
+        "ok": false,
+        "status_code": 403,
+        "final_url": "https://ladakibahin.maharashtra.gov.in/",
+        "error": "HTTP 403"
+      },
+      {
+        "url": "https://womenchild.maharashtra.gov.in/",
+        "ok": false,
+        "status_code": null,
+        "final_url": null,
+        "error": "ConnectError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1010)"
+      },
+      {
+        "url": "https://pmfby.gov.in/",
+        "ok": true,
+        "status_code": 200,
+        "final_url": "https://pmfby.gov.in/",
+        "error": null
+      },
+      {
+        "url": "https://pmkusum.mnre.gov.in/",
+        "ok": false,
+        "status_code": null,
+        "final_url": null,
+        "error": "ConnectTimeout: timed out"
+      },
+      {
+        "url": "https://enam.gov.in/",
+        "ok": true,
+        "status_code": 200,
+        "final_url": "https://enam.gov.in/",
+        "error": null
+      },
+      {
+        "url": "https://enam.gov.in/web/",
+        "ok": true,
+        "status_code": 200,
+        "final_url": "https://enam.gov.in/web/",
+        "error": null
+      },
+      {
+        "url": "https://www.myscheme.gov.in/schemes/kcc",
+        "ok": true,
+        "status_code": 200,
+        "final_url": "https://www.myscheme.gov.in/schemes/kcc",
+        "error": null
+      },
+      {
+        "url": "https://www.jansamarth.in/",
+        "ok": true,
+        "status_code": 200,
+        "final_url": "https://www.jansamarth.in/",
+        "error": null
+      },
+      {
+        "url": "https://nsmny.mahait.org/",
+        "ok": true,
+        "status_code": 200,
+        "final_url": "https://nsmny.mahait.org/",
+        "error": null
+      },
+      {
+        "url": "https://pmmvy.wcd.gov.in/",
+        "ok": true,
+        "status_code": 200,
+        "final_url": "https://pmmvy.wcd.gov.in/",
+        "error": null
+      },
+      {
+        "url": "https://www.pmuy.gov.in/",
+        "ok": true,
+        "status_code": 200,
+        "final_url": "https://www.pmuy.gov.in/index.aspx",
+        "error": null
+      },
+      {
+        "url": "https://www.nsiindia.gov.in/",
+        "ok": false,
+        "status_code": null,
+        "final_url": null,
+        "error": "ConnectError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1010)"
+      },
+      {
+        "url": "https://www.indiapost.gov.in/",
+        "ok": true,
+        "status_code": 200,
+        "final_url": "https://www.indiapost.gov.in/",
+        "error": null
+      },
+      {
+        "url": "https://scholarships.gov.in/",
+        "ok": false,
+        "status_code": 404,
+        "final_url": "https://scholarships.gov.in/",
+        "error": "HTTP 404"
+      },
+      {
+        "url": "https://mahadbt.maharashtra.gov.in/",
+        "ok": true,
+        "status_code": 200,
+        "final_url": "https://mahadbt.maharashtra.gov.in/",
+        "error": null
+      },
+      {
+        "url": "https://pmayg.nic.in/",
+        "ok": false,
+        "status_code": null,
+        "final_url": null,
+        "error": "ConnectError: [Errno 11001] getaddrinfo failed"
+      },
+      {
+        "url": "https://mahaawaas.org/",
+        "ok": true,
+        "status_code": 200,
+        "final_url": "https://mahaawaas.org/",
+        "error": null
+      },
+      {
+        "url": "https://pmjay.gov.in/",
+        "ok": false,
+        "status_code": null,
+        "final_url": null,
+        "error": "ConnectTimeout: timed out"
+      },
+      {
+        "url": "https://beneficiary.nha.gov.in/",
+        "ok": true,
+        "status_code": 200,
+        "final_url": "https://beneficiary.nha.gov.in/",
+        "error": null
+      },
+      {
+        "url": "https://www.jeevandayee.gov.in/",
+        "ok": false,
+        "status_code": null,
+        "final_url": null,
+        "error": "ConnectTimeout: timed out"
+      },
+      {
+        "url": "https://nrega.nic.in/",
+        "ok": false,
+        "status_code": 503,
+        "final_url": "https://nrega.nic.in/",
+        "error": "HTTP 503"
+      },
+      {
+        "url": "https://eshram.gov.in/",
+        "ok": false,
+        "status_code": null,
+        "final_url": null,
+        "error": "ConnectTimeout: _ssl.c:993: The handshake operation timed out"
+      },
+      {
+        "url": "https://register.eshram.gov.in/",
+        "ok": true,
+        "status_code": 200,
+        "final_url": "https://register.eshram.gov.in/",
+        "error": null
+      },
+      {
+        "url": "https://pmvishwakarma.gov.in/",
+        "ok": false,
+        "status_code": 404,
+        "final_url": "https://pmvishwakarma.gov.in/",
+        "error": "HTTP 404"
+      },
+      {
+        "url": "https://pmsvanidhi.mohua.gov.in/",
+        "ok": false,
+        "status_code": 404,
+        "final_url": "https://pmsvanidhi.mohua.gov.in/",
+        "error": "HTTP 404"
+      },
+      {
+        "url": "https://www.mudra.org.in/",
+        "ok": false,
+        "status_code": null,
+        "final_url": null,
+        "error": "ConnectError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1010)"
+      },
+      {
+        "url": "https://www.kviconline.gov.in/pmegpeportal/pmegphome/index.jsp",
+        "ok": false,
+        "status_code": null,
+        "final_url": null,
+        "error": "ConnectError: [Errno 11001] getaddrinfo failed"
+      },
+      {
+        "url": "https://www.skillindiadigital.gov.in/",
+        "ok": false,
+        "status_code": 503,
+        "final_url": "https://www.skillindiadigital.gov.in/",
+        "error": "HTTP 503"
+      },
+      {
+        "url": "https://www.npscra.nsdl.co.in/scheme-details.php",
+        "ok": false,
+        "status_code": null,
+        "final_url": null,
+        "error": "ConnectError: [Errno 11001] getaddrinfo failed"
+      },
+      {
+        "url": "https://maandhan.in/",
+        "ok": true,
+        "status_code": 200,
+        "final_url": "https://maandhan.in/",
+        "error": null
+      },
+      {
+        "url": "https://nsap.nic.in/",
+        "ok": false,
+        "status_code": null,
+        "final_url": null,
+        "error": "ConnectError: [Errno 11001] getaddrinfo failed"
+      },
+      {
+        "url": "https://sjsa.maharashtra.gov.in/",
+        "ok": true,
+        "status_code": 200,
+        "final_url": "https://sjsa.maharashtra.gov.in/",
+        "error": null
+      },
+      {
+        "url": "https://sas.mahait.org/",
+        "ok": true,
+        "status_code": 200,
+        "final_url": "https://mahadbt2.maharashtra.gov.in",
+        "error": null
+      },
+      {
+        "url": "https://www.swavlambancard.gov.in/",
+        "ok": true,
+        "status_code": 200,
+        "final_url": "https://swavlambancard.gov.in/",
+        "error": null
+      },
+      {
+        "url": "https://nfsa.gov.in/",
+        "ok": true,
+        "status_code": 200,
+        "final_url": "https://nfsa.gov.in/",
+        "error": null
+      },
+      {
+        "url": "https://jaljeevanmission.gov.in/",
+        "ok": true,
+        "status_code": 200,
+        "final_url": "https://jaljeevanmission.gov.in/",
+        "error": null
+      }
+    ]
+  },
+  "errors": [
+    {
+      "scheme_code": "IN-NSP",
+      "scheme_name": "National Scholarship Portal (NSP) — Central Scholarships",
+      "error": "ProgrammingError: (pg8000.dbapi.ProgrammingError) {'S': 'ERROR', 'V': 'ERROR', 'C': '23514', 'M': 'new row for relation \"scheme_application_checklist_items\" violates check constraint \"chk_checklist_item_type\"', 'D': 'Failing row contains (8c2289b7-a37c-4f76-"
+    },
+    {
+      "scheme_code": "IN-PMAY-G",
+      "scheme_name": "Pradhan Mantri Awaas Yojana – Gramin (PMAY-G)",
+      "error": "ProgrammingError: (pg8000.dbapi.ProgrammingError) {'S': 'ERROR', 'V': 'ERROR', 'C': '23514', 'M': 'new row for relation \"scheme_application_checklist_items\" violates check constraint \"chk_checklist_item_type\"', 'D': 'Failing row contains (fe4beef3-53c4-4b21-"
+    },
+    {
+      "scheme_code": "IN-MGNREGA",
+      "scheme_name": "Mahatma Gandhi National Rural Employment Guarantee Act (MGNREGA)",
+      "error": "ProgrammingError: (pg8000.dbapi.ProgrammingError) {'S': 'ERROR', 'V': 'ERROR', 'C': '23503', 'M': 'insert or update on table \"schemes\" violates foreign key constraint \"schemes_department_id_fkey\"', 'D': 'Key (department_id)=(b5d78276-bf41-4299-86ad-a6cab350f"
+    },
+    {
+      "scheme_code": "IN-NSAP",
+      "scheme_name": "National Social Assistance Programme (NSAP — Old Age, Widow & Disability Pensions)",
+      "error": "ProgrammingError: (pg8000.dbapi.ProgrammingError) {'S': 'ERROR', 'V': 'ERROR', 'C': '23503', 'M': 'insert or update on table \"schemes\" violates foreign key constraint \"schemes_department_id_fkey\"', 'D': 'Key (department_id)=(b5d78276-bf41-4299-86ad-a6cab350f"
+    }
+  ],
+  "categories": [
+    "Agriculture & Farmers",
+    "Education & Scholarships",
+    "Employment & Entrepreneurship",
+    "Employment & Livelihood",
+    "Employment & Skill Development",
+    "Employment & Workers",
+    "Food Security & Rural Welfare",
+    "Girl Child & Education",
+    "Healthcare & Medical",
+    "Housing & Shelter",
+    "Pension & Social Security",
+    "Persons with Disabilities",
+    "Rural Infrastructure & Water",
+    "Women & Child Welfare"
+  ],
+  "states": [
+    "All India",
+    "Maharashtra"
+  ]
+}

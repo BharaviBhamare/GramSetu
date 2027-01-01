@@ -1,15 +1,13 @@
 
 from pathlib import Path
 
-import pymupdf
-from docx import Document
-
 
 SUPPORTED_FORMATS = {".pdf", ".docx", ".txt"}
 
 
 def load_pdf(file_path):
     """Extract text from a PDF document."""
+    import pymupdf
 
     text_content = []
 
@@ -29,6 +27,7 @@ def load_pdf(file_path):
 
 def load_docx(file_path):
     """Extract text from a Word document."""
+    from docx import Document
 
     document = Document(file_path)
     text_content = []
@@ -116,7 +115,7 @@ if __name__ == "__main__":
     sample_path = (
         Path(__file__).parent.parent
         / "test_documents"
-        / "sample.txt"
+        / "Sample.txt"
     )
 
     result = load_document(sample_path)

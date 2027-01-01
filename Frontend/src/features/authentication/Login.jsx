@@ -1,6 +1,6 @@
 
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
@@ -25,19 +25,27 @@ export default function Login() {
 
   const { t, language } = useLanguage();
   const navigate = useNavigate();
+  const location = useLocation();
+  const returnTo = location.state?.from || '/dashboard';
 
   const messages = {
     en: {
       required: 'Please enter your email/mobile number and password.',
       failed: 'Login failed. Please check your credentials and try again.',
+      unreachable: 'Cannot reach the GramSetu backend server (http://127.0.0.1:8000). Please start the backend and try again.',
+      invalidInput: 'Please enter a valid email/mobile number and a password of at least 8 characters.',
     },
     mr: {
       required: 'कृपया ईमेल/मोबाईल क्रमांक आणि पासवर्ड टाका.',
       failed: 'लॉगिन अयशस्वी. तुमची माहिती तपासून पुन्हा प्रयत्न करा.',
+      unreachable: 'GramSetu बॅकएंड सर्व्हरशी संपर्क होऊ शकला नाही (http://127.0.0.1:8000). कृपया बॅकएंड सुरू करा आणि पुन्हा प्रयत्न करा.',
+      invalidInput: 'कृपया वैध ईमेल/मोबाईल क्रमांक आणि किमान ८ अक्षरांचा पासवर्ड टाका.',
     },
     hi: {
       required: 'कृपया ईमेल/मोबाइल नंबर और पासवर्ड दर्ज करें।',
       failed: 'लॉगिन असफल रहा। अपनी जानकारी जाँचकर फिर प्रयास करें।',
+      unreachable: 'GramSetu बैकएंड सर्वर से संपर्क नहीं हो सका (http://127.0.0.1:8000)। कृपया बैकएंड शुरू करें और फिर प्रयास करें।',
+      invalidInput: 'कृपया मान्य ईमेल/मोबाइल नंबर और कम से कम 8 अक्षरों का पासवर्ड दर्ज करें।',
     },
   };
 
@@ -63,15 +71,22 @@ export default function Login() {
         'gramsetu_user',
         JSON.stringify(data.user)
       );
+      window.dispatchEvent(new Event('gramsetuAuthChanged'));
 
-      navigate('/dashboard', { replace: true });
+      navigate(returnTo, { replace: true });
     } catch (err) {
-      const detail = err.response?.data?.detail;
-      setError(
-        typeof detail === 'string'
-          ? detail
-          : messages[language].failed
-      );
+      if (!err.response) {
+        setError(messages[language].unreachable);
+      } else if (err.response.status === 422) {
+        setError(messages[language].invalidInput);
+      } else {
+        const detail = err.response.data?.detail;
+        setError(
+          typeof detail === 'string'
+            ? detail
+            : messages[language].failed
+        );
+      }
     } finally {
       setLoading(false);
     }

@@ -1,5 +1,5 @@
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   GraduationCap,
@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { getSchemes, createJourney, saveBenefit } from '../../services/api';
 
 const translations = {
   en: {
@@ -132,8 +133,140 @@ const popularAreas = [
 
 export default function Schemes() {
   const [search, setSearch] = useState('');
+  const [dbSchemes, setDbSchemes] = useState([]);
+  const [fromCache, setFromCache] = useState(false);
+  const [actionMessage, setActionMessage] = useState('');
+  const [savedIds, setSavedIds] = useState(() => {
+    try {
+      const items = JSON.parse(localStorage.getItem('gramsetu_saved_benefits') || '[]');
+      return new Set(Array.isArray(items) ? items.map((i) => String(i.id)) : []);
+    } catch {
+      return new Set();
+    }
+  });
   const { language } = useLanguage();
   const t = translations[language] || translations.en;
+
+  useEffect(() => {
+    const syncSaved = () => {
+      try {
+        const items = JSON.parse(localStorage.getItem('gramsetu_saved_benefits') || '[]');
+        setSavedIds(new Set(Array.isArray(items) ? items.map((i) => String(i.id)) : []));
+      } catch {
+        setSavedIds(new Set());
+      }
+    };
+    window.addEventListener('savedBenefitsUpdated', syncSaved);
+    window.addEventListener('storage', syncSaved);
+    return () => {
+      window.removeEventListener('savedBenefitsUpdated', syncSaved);
+      window.removeEventListener('storage', syncSaved);
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    getSchemes({ search: search.trim() || undefined, include_unverified: true, limit: 20 })
+      .then((res) => {
+        if (!active) return;
+        const rows = res.schemes || [];
+        setDbSchemes(rows);
+        setFromCache(false);
+        if (!search.trim() && rows.length > 0) {
+          try {
+            localStorage.setItem('gramsetu_cache_schemes', JSON.stringify(rows));
+          } catch {
+            // ignore storage errors
+          }
+        }
+      })
+      .catch(() => {
+        if (!active) return;
+        try {
+          const cached = JSON.parse(localStorage.getItem('gramsetu_cache_schemes') || '[]');
+          if (Array.isArray(cached) && cached.length > 0) {
+            setDbSchemes(cached);
+            setFromCache(true);
+            return;
+          }
+        } catch {
+          // ignore
+        }
+        setDbSchemes([]);
+        setFromCache(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [search]);
+
+  const handleSaveScheme = async (scheme) => {
+    const schemeId = typeof scheme === 'object' ? scheme.scheme_id : scheme;
+    // Always persist locally so Guest Mode & Saved Benefits page reflect it immediately
+    if (typeof scheme === 'object') {
+      try {
+        const existing = JSON.parse(localStorage.getItem('gramsetu_saved_benefits') || '[]');
+        const list = Array.isArray(existing) ? existing : [];
+        if (!list.some((item) => String(item.id) === String(schemeId))) {
+          const updated = [
+            {
+              id: schemeId,
+              scheme_id: schemeId,
+              name: scheme.scheme_name,
+              category: scheme.scheme_category || 'Scheme',
+              type: (scheme.scheme_status || 'under_verification').replace(/_/g, ' '),
+              description: scheme.description,
+              benefit: scheme.benefit_amount ? `₹${scheme.benefit_amount}` : '',
+              application_url: scheme.application_url || null,
+            },
+            ...list,
+          ];
+          localStorage.setItem('gramsetu_saved_benefits', JSON.stringify(updated));
+        }
+      } catch {
+        // ignore storage errors
+      }
+      window.dispatchEvent(new Event('savedBenefitsUpdated'));
+    }
+
+    if (sessionStorage.getItem('gramsetu_token')) {
+      try {
+        await saveBenefit(schemeId);
+        setActionMessage(
+          language === 'mr'
+            ? 'तुमच्या खात्यात आणि जतन केलेल्या लाभांमध्ये जतन केले.'
+            : language === 'hi'
+            ? 'आपके खाते और सहेजे गए लाभ में सहेजा गया।'
+            : 'Saved to your account and Saved Benefits.'
+        );
+      } catch {
+        setActionMessage(
+          language === 'mr'
+            ? 'जतन केलेल्या लाभांमध्ये जतन केले.'
+            : language === 'hi'
+            ? 'सहेजे गए लाभ में सहेजा गया।'
+            : 'Saved to Saved Benefits on this browser.'
+        );
+      }
+    } else {
+      setActionMessage(
+        language === 'mr'
+          ? 'जतन केलेल्या लाभांमध्ये जतन केले (या ब्राउझरमध्ये).'
+          : language === 'hi'
+          ? 'सहेजे गए लाभ में सहेजा गया (इस ब्राउज़र में)।'
+          : 'Saved to Saved Benefits (sign in anytime to sync to your account).'
+      );
+    }
+  };
+
+  const handleStartJourney = async (schemeId) => {
+    try {
+      await createJourney(schemeId);
+      setActionMessage('Benefit journey ready under My Journey.');
+    } catch {
+      setActionMessage('Sign in to start a personalized benefit journey.');
+    }
+  };
 
   const localizedCategories = categories.map((category, index) => ({
     ...category,
@@ -289,6 +422,77 @@ export default function Schemes() {
             })}
           </div>
         </section>
+
+        {dbSchemes.length > 0 ? (
+          <section className="mt-14">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-2xl font-semibold">Live Scheme Records</h2>
+              {fromCache && (
+                <span className="rounded-full bg-[#F4EBDD] px-3 py-1 text-xs font-medium text-[#C66B51]">
+                  Offline cached copy
+                </span>
+              )}
+            </div>
+            {actionMessage && (
+              <p className="mt-2 text-sm text-[#C66B51]">{actionMessage}</p>
+            )}
+            <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {dbSchemes.map((s) => (
+                <article
+                  key={s.scheme_id}
+                  className="rounded-3xl border border-[#202B45]/10 bg-white/80 p-6"
+                >
+                  <p className="text-xs font-semibold uppercase tracking-widest text-[#C66B51]">
+                    {s.government_level} • {s.scheme_status.replace(/_/g, ' ')}
+                  </p>
+                  <h3 className="mt-2 text-lg font-semibold">{s.scheme_name}</h3>
+                  <p className="mt-2 text-sm text-[#202B45]/60 line-clamp-3">{s.description}</p>
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleSaveScheme(s)}
+                      className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                        savedIds.has(String(s.scheme_id))
+                          ? 'border-[#789276]/40 bg-[#789276]/10 text-[#789276]'
+                          : 'border-[#202B45]/15 hover:border-[#C66B51]'
+                      }`}
+                    >
+                      {savedIds.has(String(s.scheme_id))
+                        ? language === 'mr' ? 'जतन केले' : language === 'hi' ? 'सहेजा गया' : 'Saved'
+                        : language === 'mr' ? 'जतन करा' : language === 'hi' ? 'सहेजें' : 'Save'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleStartJourney(s.scheme_id)}
+                      className="rounded-xl bg-[#202B45] px-3 py-2 text-xs font-semibold text-white hover:bg-[#C66B51]"
+                    >
+                      Start Journey
+                    </button>
+                    {s.application_url && (
+                      <a
+                        href={s.application_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="rounded-xl border border-[#202B45]/15 px-3 py-2 text-xs font-semibold hover:border-[#C66B51]"
+                      >
+                        Official Portal
+                      </a>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        ) : (
+          <section className="mt-14 rounded-3xl border border-[#202B45]/10 bg-white/75 p-6">
+            <p className="text-sm font-semibold text-[#202B45]">
+              Live Scheme Database Status
+            </p>
+            <p className="mt-1 text-xs text-[#202B45]/60">
+              No verified government scheme records are currently loaded in the database. Category previews above remain available for exploration.
+            </p>
+          </section>
+        )}
 
         <section className="relative mt-14 overflow-hidden rounded-[2rem] bg-[#202B45] p-8 text-white md:p-12">
           <div className="relative z-10 max-w-2xl">

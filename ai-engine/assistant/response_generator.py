@@ -30,6 +30,7 @@ class ResponseGenerator:
                 "weather": "I can help with weather-related questions. Please specify your location and what weather information you need.",
                 "general_knowledge": "That's an interesting question! Please provide a little more detail so I can help you accurately.",
                 "identity": "I am GramSetu AI, a multilingual AI assistant designed to help users with different types of queries.",
+                "government_scheme": "I can help you explore government schemes, eligibility rules, and required documents based on verified GramSetu records. Please ask about a specific scheme or describe your situation.",
                 "unknown": "I'm sorry, I couldn't understand your question. Could you please explain it in more detail?"
             },
 
@@ -44,6 +45,7 @@ class ResponseGenerator:
                 "weather": "मी तुम्हाला हवामानासंबंधी प्रश्नांमध्ये मदत करू शकतो. कृपया तुमचे ठिकाण सांगा.",
                 "general_knowledge": "हा एक चांगला प्रश्न आहे! कृपया थोडी अधिक माहिती द्या, म्हणजे मी तुम्हाला योग्य उत्तर देऊ शकेन.",
                 "identity": "मी GramSetu AI आहे. मी विविध प्रकारच्या प्रश्नांसाठी मदत करणारा बहुभाषिक AI Assistant आहे.",
+                "government_scheme": "मी तुम्हाला उपलब्ध शासकीय योजना, पात्रता अटी आणि आवश्यक कागदपत्रांबद्दल मार्गदर्शन करू शकतो. कृपया विशिष्ट योजनेचे नाव किंवा तुमची गरज सांगा.",
                 "unknown": "माफ करा, मला तुमचा प्रश्न समजला नाही. कृपया थोडा अधिक स्पष्ट करून सांगा."
             },
 
@@ -58,6 +60,7 @@ class ResponseGenerator:
                 "weather": "मैं मौसम से संबंधित सवालों में मदद कर सकता हूँ। कृपया अपना स्थान बताएं।",
                 "general_knowledge": "यह एक अच्छा सवाल है! कृपया थोड़ी और जानकारी दें ताकि मैं सही उत्तर दे सकूँ।",
                 "identity": "मैं GramSetu AI हूँ। मैं अलग-अलग प्रकार के सवालों में मदद करने वाला एक बहुभाषी AI Assistant हूँ।",
+                "government_scheme": "मैं उपलब्ध सरकारी योजनाओं, पात्रता शर्तों और आवश्यक दस्तावेज़ों के बारे में मार्गदर्शन कर सकता हूँ। कृपया किसी विशेष योजना का नाम या अपनी आवश्यकता बताएं।",
                 "unknown": "माफ़ कीजिए, मैं आपका प्रश्न समझ नहीं पाया। कृपया थोड़ा विस्तार से बताएं।"
             }
         }
