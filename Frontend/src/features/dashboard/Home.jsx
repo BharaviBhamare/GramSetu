@@ -3,6 +3,7 @@ import AssistantPrompt from '../assistant/AssistantPrompt';
 import BenefitCategories from '../schemes/BenefitCategories';
 import NearbyCentres from '../nearby-centres/NearbyCentres';
 import Footer from '../../components/layout/Footer';
+import SchemeHeroSlider from './SchemeHeroSlider';
 import { useLanguage } from '../../context/LanguageContext';
 
 const homeContent = {
@@ -55,6 +56,8 @@ export default function Home() {
         <p className="mt-7 text-lg text-[#202B45]/70 max-w-2xl leading-relaxed">
           {content.description}
         </p>
+
+        <SchemeHeroSlider />
       </section>
 
       <AssistantPrompt />
