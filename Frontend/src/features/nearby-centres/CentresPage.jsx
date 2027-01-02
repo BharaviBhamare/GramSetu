@@ -42,7 +42,14 @@ const translations = {
     placeholder: 'Example: Dhule, Maharashtra or 424001',
     locationLabel: 'Enter your location',
     searchButton: 'Search centres',
-    nearMe: 'Search near me',
+    nearMe: 'Use my current location',
+    locating: 'Requesting live location...',
+    locReady: (acc) => `Using live laptop location${acc ? ` (±${Math.round(acc)}m)` : ''}.`,
+    locDenied: 'Location permission denied. Please allow Location in your browser address bar, or type your city (e.g. Chhatrapati Sambhajinagar).',
+    locUnavailable: 'Could not detect live location on this device. Please type your city or PIN code above.',
+    locUnsupported: 'Geolocation is not supported by this browser. Please type your city or PIN code above.',
+    openLiveMaps: 'Open on Google Maps',
+    clearLive: 'Clear',
     filterHeading: 'Filter by service',
     filters: {
       all: 'All services',
@@ -82,7 +89,14 @@ const translations = {
     placeholder: 'उदा. धुळे, महाराष्ट्र किंवा 424001',
     locationLabel: 'तुमचे ठिकाण टाका',
     searchButton: 'केंद्रे शोधा',
-    nearMe: 'माझ्या जवळ शोधा',
+    nearMe: 'माझे सध्याचे स्थान वापरा',
+    locating: 'सध्याचे स्थान शोधत आहे...',
+    locReady: (acc) => `थेट स्थान मिळाले${acc ? ` (±${Math.round(acc)}m)` : ''}.`,
+    locDenied: 'लोकेशन परवानगी नाकारली गेली. कृपया ब्राउझरमध्ये परवानगी द्या किंवा शहर टाइप करा (उदा. छत्रपती संभाजीनगर).',
+    locUnavailable: 'सध्याचे स्थान मिळाले नाही. कृपया वर शहर किंवा पिन कोड टाइप करा.',
+    locUnsupported: 'या ब्राउझरमध्ये लोकेशन उपलब्ध नाही. कृपया शहर टाइप करा.',
+    openLiveMaps: 'Google Maps वर उघडा',
+    clearLive: 'हटवा',
     filterHeading: 'सेवेनुसार निवडा',
     filters: {
       all: 'सर्व सेवा',
@@ -122,7 +136,14 @@ const translations = {
     placeholder: 'उदाहरण: धुले, महाराष्ट्र या 424001',
     locationLabel: 'अपना स्थान दर्ज करें',
     searchButton: 'केंद्र खोजें',
-    nearMe: 'मेरे आस-पास खोजें',
+    nearMe: 'मेरा वर्तमान स्थान उपयोग करें',
+    locating: 'वर्तमान स्थान खोजा जा रहा है...',
+    locReady: (acc) => `लाइव स्थान मिल गया${acc ? ` (±${Math.round(acc)}m)` : ''}.`,
+    locDenied: 'लोकेशन अनुमति अस्वीकार की गई। ब्राउज़र एड्रेस बार में अनुमति दें या शहर लिखें (उदा. छत्रपति संभाजीनगर)।',
+    locUnavailable: 'वर्तमान स्थान नहीं मिल सका। कृपया ऊपर अपना शहर या PIN कोड लिखें।',
+    locUnsupported: 'इस ब्राउज़र में लोकेशन समर्थित नहीं है। कृपया शहर लिखें।',
+    openLiveMaps: 'Google Maps पर खोलें',
+    clearLive: 'हटाएँ',
     filterHeading: 'सेवा के अनुसार फ़िल्टर करें',
     filters: {
       all: 'सभी सेवाएँ',
@@ -162,6 +183,9 @@ export default function CentresPage() {
 
   const [location, setLocation] = useState('');
   const [selectedType, setSelectedType] = useState(initialType);
+  const [liveCoords, setLiveCoords] = useState(null);
+  const [locating, setLocating] = useState(false);
+  const [locError, setLocError] = useState('');
 
   const filteredCentres = centreTypes.filter((centre) => {
     return selectedType === 'all' || centre.id === selectedType;
@@ -185,23 +209,70 @@ export default function CentresPage() {
     };
   }, [location]);
 
+  function buildMapsUrl(searchTerm, coordsOverride = null) {
+    const trimmed = location.trim();
+    if (trimmed) {
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${searchTerm} near ${trimmed}`)}`;
+    }
+    const coords = coordsOverride || liveCoords;
+    if (coords) {
+      return `https://www.google.com/maps/search/${encodeURIComponent(searchTerm)}/@${coords.lat},${coords.lng},14z`;
+    }
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${searchTerm} near me`)}`;
+  }
+
+  function requestFreshLocation(onSuccessTerm = null) {
+    setLocError('');
+    if (!navigator.geolocation) {
+      setLocError(content.locUnsupported);
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const coords = {
+          lat: Number(pos.coords.latitude.toFixed(6)),
+          lng: Number(pos.coords.longitude.toFixed(6)),
+          accuracy: pos.coords.accuracy,
+        };
+        setLiveCoords(coords);
+        setLocation('');
+        setLocating(false);
+        if (onSuccessTerm) {
+          window.open(buildMapsUrl(onSuccessTerm, coords), '_blank', 'noopener,noreferrer');
+        }
+      },
+      (err) => {
+        setLocating(false);
+        if (err?.code === 1) {
+          setLocError(content.locDenied);
+        } else {
+          setLocError(content.locUnavailable);
+        }
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 12000,
+        maximumAge: 0, // Never reuse a stale cached location from days ago
+      }
+    );
+  }
+
   function openMapSearch(searchTerm) {
-    const searchLocation = location.trim() || 'near me';
-    const query = `${searchTerm} near ${searchLocation}`;
-
-    const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
-
-    window.open(mapsUrl, '_blank', 'noopener,noreferrer');
+    if (!location.trim() && !liveCoords) {
+      requestFreshLocation(searchTerm);
+      return;
+    }
+    window.open(buildMapsUrl(searchTerm), '_blank', 'noopener,noreferrer');
   }
 
   function searchAllCentres() {
-    const searchLocation = location.trim() || 'near me';
-
-    const query = `Aadhaar Seva Kendra OR Common Service Centre near ${searchLocation}`;
-
-    const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
-
-    window.open(mapsUrl, '_blank', 'noopener,noreferrer');
+    const query = 'Aadhaar Seva Kendra OR Common Service Centre';
+    if (!location.trim() && !liveCoords) {
+      requestFreshLocation(query);
+      return;
+    }
+    window.open(buildMapsUrl(query), '_blank', 'noopener,noreferrer');
   }
 
   return (
@@ -269,18 +340,44 @@ export default function CentresPage() {
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              setLocation('');
-              searchAllCentres();
-            }}
-            className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-[#7892B5] hover:text-[#C66B51]"
-          >
-            <LocateFixed size={17} />
-            {content.nearMe}
-            <ExternalLink size={14} />
-          </button>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              disabled={locating}
+              onClick={() => requestFreshLocation(null)}
+              className="inline-flex items-center gap-2 text-sm font-medium text-[#7892B5] hover:text-[#C66B51] disabled:opacity-50"
+            >
+              <LocateFixed size={17} className={locating ? 'animate-pulse text-[#C66B51]' : ''} />
+              {locating ? content.locating : content.nearMe}
+            </button>
+
+            {liveCoords && (
+              <span className="inline-flex items-center gap-2 rounded-full bg-[#789276]/15 px-3 py-1 text-xs font-medium text-[#789276]">
+                {content.locReady(liveCoords.accuracy)}
+                <a
+                  href={buildMapsUrl('Aadhaar Seva Kendra')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline font-semibold text-[#202B45]"
+                >
+                  {content.openLiveMaps}
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setLiveCoords(null)}
+                  className="text-[#202B45]/50 hover:text-[#C66B51]"
+                >
+                  × {content.clearLive}
+                </button>
+              </span>
+            )}
+          </div>
+
+          {locError && (
+            <p className="mt-3 rounded-xl border border-[#C66B51]/30 bg-[#C66B51]/10 px-4 py-2.5 text-xs text-[#202B45]">
+              {locError}
+            </p>
+          )}
 
           <div className="mt-7">
             <p className="mb-3 text-sm font-semibold">
