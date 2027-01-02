@@ -207,7 +207,8 @@ async def upload_document(
         else intel.get("document_type", "unknown")
     )
 
-    doc_status = "processed" if intel.get("success") else "needs_review"
+    # Valid CHECK values: uploaded | processing | processed | verified | rejected | expired
+    doc_status = "processed" if intel.get("success") else "uploaded"
 
     doc = UserDocument(
         user_id=uid,
@@ -221,6 +222,11 @@ async def upload_document(
     )
     db.add(doc)
     db.flush()
+
+    raw_conf = intel.get("ocr", {}).get("confidence")
+    safe_conf = None
+    if isinstance(raw_conf, (int, float)):
+        safe_conf = max(0.0, min(1.0, float(raw_conf)))
 
     extracted_payload = {
         "fields": intel.get("extracted_fields", {}),
@@ -237,8 +243,8 @@ async def upload_document(
         document_id=doc.document_id,
         extracted_data=extracted_payload,
         ocr_engine=intel.get("ocr", {}).get("engine") or "unknown",
-        confidence_score=intel.get("ocr", {}).get("confidence"),
-        processing_status="completed" if intel.get("success") else "failed",
+        confidence_score=safe_conf,
+        processing_status="completed" if intel.get("success") else "requires_review",
         processed_at=datetime.now(timezone.utc),
     )
     db.add(ocr_row)
