@@ -161,7 +161,16 @@ export const uploadDocument = async (file, documentType = 'auto', indexForAssist
   formData.append('document_type', documentType);
   formData.append('index_for_assistant', String(indexForAssistant));
   const response = await api.post('/documents/upload', formData, {
-    headers: { 'Content-Type': 'multipart/form-data' },
+    timeout: 60000,
+    transformRequest: [
+      (data, headers) => {
+        if (headers) {
+          delete headers['Content-Type'];
+          delete headers['content-type'];
+        }
+        return data;
+      },
+    ],
   });
   return response.data;
 };

@@ -421,7 +421,19 @@ export default function DocumentStudio() {
   const [rejectionResult, setRejectionResult] = useState(null);
   const [rejectionLoading, setRejectionLoading] = useState(false);
   const [rejectionError, setRejectionError] = useState('');
-  const isGuest = !sessionStorage.getItem('gramsetu_token');
+  const [isGuest, setIsGuest] = useState(() => !sessionStorage.getItem('gramsetu_token'));
+
+  useEffect(() => {
+    const syncAuth = () => setIsGuest(!sessionStorage.getItem('gramsetu_token'));
+    window.addEventListener('gramsetuAuthChanged', syncAuth);
+    window.addEventListener('gramsetuAuthExpired', syncAuth);
+    window.addEventListener('storage', syncAuth);
+    return () => {
+      window.removeEventListener('gramsetuAuthChanged', syncAuth);
+      window.removeEventListener('gramsetuAuthExpired', syncAuth);
+      window.removeEventListener('storage', syncAuth);
+    };
+  }, []);
 
   const currentScheme = schemeDocuments[selectedScheme];
   const completedDocuments = checklists[selectedScheme] || [];
@@ -497,11 +509,14 @@ export default function DocumentStudio() {
       );
     } catch (err) {
       const detail = err.response?.data?.detail;
-      setDocError(
-        typeof detail === 'string'
-          ? detail
-          : 'Document upload failed. Check file format and backend status.'
-      );
+      const msg = Array.isArray(detail)
+        ? detail.map((d) => d.msg || String(d)).join(', ')
+        : typeof detail === 'string'
+        ? detail
+        : err.message
+        ? `Document upload failed: ${err.message}`
+        : 'Document upload failed. Check file format and backend status.';
+      setDocError(msg);
     } finally {
       setUploading(false);
     }
@@ -518,25 +533,39 @@ export default function DocumentStudio() {
 
   async function handleAnalyzeRejection(e) {
     e.preventDefault();
-    if (!rejectionText.trim()) return;
+    const cleaned = rejectionText.trim();
+    if (cleaned.length < 3) {
+      setRejectionError(
+        language === 'mr'
+          ? 'कृपया किमान ३ अक्षरांचे नकार कारण लिहा.'
+          : language === 'hi'
+          ? 'कृपया कम से कम 3 अक्षरों का अस्वीकृति कारण लिखें।'
+          : 'Please enter at least 3 characters describing the rejection reason.'
+      );
+      return;
+    }
     setRejectionError('');
     setRejectionLoading(true);
     try {
       const res = await analyzeRejection({
-        rejection_text: rejectionText.trim(),
+        rejection_text: cleaned,
         reason_category: rejectionCategory || undefined,
         scheme_id: rejectionSchemeId || undefined,
         language,
       });
       setRejectionResult(res);
-    } catch {
-      setRejectionError(
-        language === 'mr'
-          ? 'विश्लेषण करताना त्रुटी आली. कृपया बॅकएंड सुरू असल्याची खात्री करा.'
-          : language === 'hi'
-          ? 'विश्लेषण करते समय त्रुटि हुई। कृपया बैकएंड की जाँच करें।'
-          : 'Could not analyze rejection reason. Please make sure the backend is running.'
-      );
+    } catch (err) {
+      const detail = err.response?.data?.detail;
+      const msg = Array.isArray(detail)
+        ? detail.map((d) => d.msg || String(d)).join(', ')
+        : typeof detail === 'string'
+        ? detail
+        : language === 'mr'
+        ? 'विश्लेषण करताना त्रुटी आली. कृपया बॅकएंड सुरू असल्याची खात्री करा.'
+        : language === 'hi'
+        ? 'विश्लेषण करते समय त्रुटि हुई। कृपया बैकएंड की जाँच करें।'
+        : 'Could not analyze rejection reason. Please make sure the backend is running.';
+      setRejectionError(msg);
     } finally {
       setRejectionLoading(false);
     }

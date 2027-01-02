@@ -195,7 +195,8 @@ export default function Assistant() {
   const [listening, setListening] = useState(false);
   const [interimTranscript, setInterimTranscript] = useState('');
   const [voiceStatus, setVoiceStatus] = useState('');
-  const [scamOpen, setScamOpen] = useState(false);
+  const [scamOpen, setScamOpen] = useState(true);
+  const scamSectionRef = useRef(null);
   const [scamText, setScamText] = useState('');
   const [scamUrl, setScamUrl] = useState('');
   const [scamResult, setScamResult] = useState(null);
@@ -582,9 +583,11 @@ export default function Assistant() {
 
           <button
             type="button"
-            onClick={() => setScamOpen((prev) => !prev)}
-            aria-expanded={scamOpen}
-            className="inline-flex items-center gap-2 rounded-full border border-[#C66B51]/35 bg-white/80 px-4 py-2.5 text-xs font-semibold text-[#C66B51] hover:bg-[#C66B51] hover:text-white transition"
+            onClick={() => {
+              setScamOpen(true);
+              setTimeout(() => scamSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+            }}
+            className="inline-flex items-center gap-2 rounded-full border border-[#C66B51]/40 bg-[#C66B51]/10 px-4 py-2.5 text-xs font-semibold text-[#C66B51] hover:bg-[#C66B51] hover:text-white transition"
           >
             <ShieldAlert size={15} />
             {language === 'mr'
@@ -592,129 +595,147 @@ export default function Assistant() {
               : language === 'hi'
               ? 'धोखाधड़ी संदेश / लिंक जाँचें'
               : 'Scam Detector'}
-            {scamOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
           </button>
         </section>
 
-        {/* Innovation: Government Scheme Scam Detector (collapsible, inside existing Assistant page) */}
-        {scamOpen && (
-          <section className="mt-4 rounded-3xl border border-[#C66B51]/25 bg-white/85 p-5 md:p-6">
+        {/* Innovation: Government Scheme Scam Detector (always visible directly below chat controls without disturbing chat) */}
+        <section
+          ref={scamSectionRef}
+          id="scam-detector"
+          className="mt-5 rounded-3xl border border-[#C66B51]/30 bg-white/90 p-5 md:p-6 shadow-sm"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 text-[#C66B51]">
-              <ShieldAlert size={19} />
+              <ShieldAlert size={20} />
               <h2 className="text-base font-semibold text-[#202B45]">
                 {language === 'mr'
-                  ? 'शासकीय योजना फसवणूक तपासक'
+                  ? 'शासकीय योजना फसवणूक तपासक (Scam Detector)'
                   : language === 'hi'
-                  ? 'सरकारी योजना धोखाधड़ी जाँचक'
+                  ? 'सरकारी योजना धोखाधड़ी जाँचक (Scam Detector)'
                   : 'Government Scheme Scam Detector'}
               </h2>
             </div>
-            <p className="mt-1.5 text-xs text-[#202B45]/60">
-              {language === 'mr'
-                ? 'संशयास्पद SMS, WhatsApp मेसेज किंवा लिंक पेस्ट करा. GramSetu अधिकृत शासकीय डोमेनशी तुलना करून धोका दाखवेल.'
-                : language === 'hi'
-                ? 'संदिग्ध SMS, WhatsApp संदेश या लिंक पेस्ट करें। GramSetu आधिकारिक सरकारी डोमेन से तुलना करके जोखिम बताएगा।'
-                : 'Paste any suspicious SMS, WhatsApp forward, fee request, or link to check red flags against official GramSetu government portals.'}
-            </p>
-            <form onSubmit={handleScamCheck} className="mt-4 space-y-3">
-              <textarea
-                rows={2}
-                value={scamText}
-                onChange={(e) => setScamText(e.target.value)}
-                placeholder={
-                  language === 'mr'
-                    ? 'येथे संशयास्पद संदेश पेस्ट करा...'
-                    : language === 'hi'
-                    ? 'यहाँ संदिग्ध संदेश पेस्ट करें...'
-                    : 'Paste suspicious SMS / WhatsApp message here...'
-                }
-                className="w-full rounded-2xl border border-[#202B45]/15 bg-[#F4EBDD]/50 px-4 py-2.5 text-sm outline-none focus:border-[#C66B51]"
-              />
-              <div className="flex flex-wrap gap-2">
-                <input
-                  type="text"
-                  value={scamUrl}
-                  onChange={(e) => setScamUrl(e.target.value)}
-                  placeholder="Optional URL (e.g. https://pmkisan.gov.in)"
-                  className="flex-1 min-w-[200px] rounded-xl border border-[#202B45]/15 bg-[#F4EBDD]/50 px-4 py-2.5 text-xs outline-none focus:border-[#C66B51]"
+            <button
+              type="button"
+              onClick={() => setScamOpen((prev) => !prev)}
+              aria-expanded={scamOpen}
+              className="inline-flex items-center gap-1 rounded-full bg-[#F4EBDD] px-3 py-1 text-[11px] font-semibold text-[#202B45]/75 hover:text-[#C66B51]"
+            >
+              {scamOpen
+                ? language === 'mr' ? 'लपवा' : language === 'hi' ? 'छुपाएँ' : 'Hide'
+                : language === 'mr' ? 'उघडा' : language === 'hi' ? 'खोलें' : 'Show'}
+              {scamOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+            </button>
+          </div>
+          {scamOpen && (
+            <>
+              <p className="mt-1.5 text-xs text-[#202B45]/60">
+                {language === 'mr'
+                  ? 'संशयास्पद SMS, WhatsApp मेसेज किंवा लिंक पेस्ट करा. GramSetu अधिकृत शासकीय डोमेनशी तुलना करून धोका दाखवेल.'
+                  : language === 'hi'
+                  ? 'संदिग्ध SMS, WhatsApp संदेश या लिंक पेस्ट करें। GramSetu आधिकारिक सरकारी डोमेन से तुलना करके जोखिम बताएगा।'
+                  : 'Paste any suspicious SMS, WhatsApp forward, fee request, or link to check red flags against official GramSetu government portals.'}
+              </p>
+              <form onSubmit={handleScamCheck} className="mt-4 space-y-3">
+                <textarea
+                  rows={2}
+                  value={scamText}
+                  onChange={(e) => setScamText(e.target.value)}
+                  placeholder={
+                    language === 'mr'
+                      ? 'येथे संशयास्पद संदेश पेस्ट करा...'
+                      : language === 'hi'
+                      ? 'यहाँ संदिग्ध संदेश पेस्ट करें...'
+                      : 'Paste suspicious SMS / WhatsApp message here...'
+                  }
+                  className="w-full rounded-2xl border border-[#202B45]/15 bg-[#F4EBDD]/50 px-4 py-2.5 text-sm outline-none focus:border-[#C66B51]"
                 />
-                <button
-                  type="submit"
-                  disabled={(!scamText.trim() && !scamUrl.trim()) || scamLoading}
-                  className="rounded-xl bg-[#202B45] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#C66B51] transition disabled:opacity-40"
-                >
-                  {scamLoading
-                    ? '...'
-                    : language === 'mr'
-                    ? 'तपासा'
-                    : language === 'hi'
-                    ? 'जाँचें'
-                    : 'Check Risk'}
-                </button>
-              </div>
-            </form>
-            {scamError && (
-              <p className="mt-3 text-xs text-[#C66B51]">{scamError}</p>
-            )}
-            {scamResult && (
-              <div className="mt-4 rounded-2xl border border-[#202B45]/10 bg-[#F4EBDD]/60 p-4 space-y-2.5 text-xs">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className={`font-semibold text-sm ${
-                    scamResult.risk_level === 'high'
-                      ? 'text-[#C66B51]'
-                      : scamResult.risk_level === 'medium'
-                      ? 'text-[#202B45]'
-                      : 'text-[#789276]'
-                  }`}>
-                    {scamResult.risk_label}
-                  </span>
-                  <span className="rounded-full bg-white px-3 py-0.5 text-[11px] font-semibold">
-                    Risk Score: {scamResult.risk_score}/100
-                  </span>
+                <div className="flex flex-wrap gap-2">
+                  <input
+                    type="text"
+                    value={scamUrl}
+                    onChange={(e) => setScamUrl(e.target.value)}
+                    placeholder="Optional URL (e.g. https://pmkisan.gov.in)"
+                    className="flex-1 min-w-[200px] rounded-xl border border-[#202B45]/15 bg-[#F4EBDD]/50 px-4 py-2.5 text-xs outline-none focus:border-[#C66B51]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={(!scamText.trim() && !scamUrl.trim()) || scamLoading}
+                    className="rounded-xl bg-[#202B45] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#C66B51] transition disabled:opacity-40"
+                  >
+                    {scamLoading
+                      ? '...'
+                      : language === 'mr'
+                      ? 'तपासा'
+                      : language === 'hi'
+                      ? 'जाँचें'
+                      : 'Check Risk'}
+                  </button>
                 </div>
-                {scamResult.red_flags?.length > 0 && (
-                  <ul className="list-disc pl-5 space-y-1 text-[#C66B51]">
-                    {scamResult.red_flags.map((rf) => (
-                      <li key={rf}>{rf}</li>
-                    ))}
-                  </ul>
-                )}
-                {scamResult.matched_official_schemes?.length > 0 && (
-                  <div className="rounded-xl bg-white p-3">
-                    <p className="font-semibold text-[#789276]">
-                      {language === 'mr'
-                        ? 'जुळणारे अधिकृत पोर्टल:'
-                        : language === 'hi'
-                        ? 'मिलते-जुलते आधिकारिक पोर्टल:'
-                        : 'Matched Official Portal(s) in GramSetu:'}
-                    </p>
-                    <ul className="mt-1 space-y-1">
-                      {scamResult.matched_official_schemes.map((m) => (
-                        <li key={m.scheme_code}>
-                          {m.scheme_name} —{' '}
-                          <a
-                            href={m.official_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="underline text-[#202B45]"
-                          >
-                            {m.official_url}
-                          </a>
-                        </li>
+              </form>
+              {scamError && (
+                <p className="mt-3 text-xs text-[#C66B51]">{scamError}</p>
+              )}
+              {scamResult && (
+                <div className="mt-4 rounded-2xl border border-[#202B45]/10 bg-[#F4EBDD]/60 p-4 space-y-2.5 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className={`font-semibold text-sm ${
+                      scamResult.risk_level === 'high'
+                        ? 'text-[#C66B51]'
+                        : scamResult.risk_level === 'medium'
+                        ? 'text-[#202B45]'
+                        : 'text-[#789276]'
+                    }`}>
+                      {scamResult.risk_label}
+                    </span>
+                    <span className="rounded-full bg-white px-3 py-0.5 text-[11px] font-semibold">
+                      Risk Score: {scamResult.risk_score}/100
+                    </span>
+                  </div>
+                  {scamResult.red_flags?.length > 0 && (
+                    <ul className="list-disc pl-5 space-y-1 text-[#C66B51]">
+                      {scamResult.red_flags.map((rf) => (
+                        <li key={rf}>{rf}</li>
                       ))}
                     </ul>
-                  </div>
-                )}
-                <ul className="list-disc pl-5 space-y-1 text-[#202B45]/70">
-                  {scamResult.safe_actions?.map((a) => (
-                    <li key={a}>{a}</li>
-                  ))}
-                </ul>
-                <p className="text-[11px] text-[#202B45]/50">{scamResult.disclaimer}</p>
-              </div>
-            )}
-          </section>
-        )}
+                  )}
+                  {scamResult.matched_official_schemes?.length > 0 && (
+                    <div className="rounded-xl bg-white p-3">
+                      <p className="font-semibold text-[#789276]">
+                        {language === 'mr'
+                          ? 'जुळणारे अधिकृत पोर्टल:'
+                          : language === 'hi'
+                          ? 'मिलते-जुलते आधिकारिक पोर्टल:'
+                          : 'Matched Official Portal(s) in GramSetu:'}
+                      </p>
+                      <ul className="mt-1 space-y-1">
+                        {scamResult.matched_official_schemes.map((m) => (
+                          <li key={m.scheme_code}>
+                            {m.scheme_name} —{' '}
+                            <a
+                              href={m.official_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="underline text-[#202B45]"
+                            >
+                              {m.official_url}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  <ul className="list-disc pl-5 space-y-1 text-[#202B45]/70">
+                    {scamResult.safe_actions?.map((a) => (
+                      <li key={a}>{a}</li>
+                    ))}
+                  </ul>
+                  <p className="text-[11px] text-[#202B45]/50">{scamResult.disclaimer}</p>
+                </div>
+              )}
+            </>
+          )}
+        </section>
 
         {/* Chat Area */}
         <section className="mt-8 bg-white/75 border border-[#202B45]/10 rounded-3xl overflow-hidden">
