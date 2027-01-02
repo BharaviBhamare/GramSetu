@@ -486,33 +486,85 @@ export default function DocumentStudio() {
     };
   }, [readinessSchemeId, uploadedDocs]);
 
+  async function compressImageIfLarge(file) {
+    if (!file.type.startsWith('image/') || file.size <= 250 * 1024) {
+      return file;
+    }
+    return new Promise((resolve) => {
+      const img = new Image();
+      const objectUrl = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(objectUrl);
+        try {
+          const maxDim = 1400;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            const ratio = Math.min(maxDim / width, maxDim / height);
+            width = Math.round(width * ratio);
+            height = Math.round(height * ratio);
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+          canvas.toBlob(
+            (blob) => {
+              if (!blob || blob.size >= file.size) {
+                resolve(file);
+              } else {
+                const newName = file.name.replace(/\.(png|jpg|jpeg|webp)$/i, '.jpg');
+                resolve(new File([blob], newName, { type: 'image/jpeg' }));
+              }
+            },
+            'image/jpeg',
+            0.7
+          );
+        } catch {
+          resolve(file);
+        }
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+        resolve(file);
+      };
+      img.src = objectUrl;
+    });
+  }
+
   async function handleFileUpload(event) {
-    const file = event.target.files?.[0];
+    const rawFile = event.target.files?.[0];
     event.target.value = '';
-    if (!file) return;
+    if (!rawFile) return;
 
     setDocError('');
     setDocSuccess('');
     setUploading(true);
     try {
-      const result = await uploadDocument(file, 'auto', true);
+      const fileToSend = await compressImageIfLarge(rawFile);
+      const result = await uploadDocument(fileToSend, 'auto', true);
       setUploadedDocs((prev) => {
         const exists = prev.some((d) => d.document_id === result.document_id);
         return exists
           ? prev.map((d) => (d.document_id === result.document_id ? result : d))
           : [result, ...prev];
       });
+      const statusNote = result.document_status === 'uploaded'
+        ? 'uploaded (text review required on cloud server)'
+        : `processed (${result.document_type})`;
       setDocSuccess(
         result.duplicate
           ? `${result.document_name} is already uploaded.`
-          : `${result.document_name} processed (${result.document_type}).`
+          : `${result.document_name} ${statusNote}.`
       );
     } catch (err) {
       const detail = err.response?.data?.detail;
+      const sizeKb = Math.round(rawFile.size / 1024);
       const msg = Array.isArray(detail)
         ? detail.map((d) => d.msg || String(d)).join(', ')
         : typeof detail === 'string'
         ? detail
+        : err.message === 'Failed to fetch'
+        ? `Upload connection dropped (${rawFile.name}, ${sizeKb} KB). Try a smaller file under 200 KB or run the local backend.`
         : err.message
         ? `Document upload failed: ${err.message}`
         : 'Document upload failed. Check file format and backend status.';
