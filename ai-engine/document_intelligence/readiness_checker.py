@@ -8,6 +8,42 @@ without claiming official government verification.
 from typing import Any, Dict, List
 
 
+_DOC_TYPE_ALIASES = {
+    "bank": "bank",
+    "bank_details": "bank",
+    "bank_account": "bank",
+    "bank_proof": "bank",
+    "passbook": "bank",
+    "birth": "birth",
+    "birth_certificate": "birth",
+    "income": "income",
+    "income_certificate": "income",
+    "land": "land",
+    "land_record": "land",
+    "land_ownership": "land",
+    "7_12": "land",
+    "satbara": "land",
+    "domicile": "residence",
+    "residence": "residence",
+    "identity": "identity",
+    "identity_proof": "identity",
+    "aadhaar": "identity",
+    "aadhar": "identity",
+    "id_proof": "identity",
+    "caste": "caste",
+    "caste_certificate": "caste",
+    "education": "education",
+    "marksheet": "education",
+    "medical": "medical",
+    "disability": "medical",
+}
+
+
+def _normalize_doc_type(raw: Any) -> str:
+    val = str(raw or "").strip().casefold().replace("-", "_").replace(" ", "_")
+    return _DOC_TYPE_ALIASES.get(val, val)
+
+
 def check_document_readiness(
     user_documents: List[Dict[str, Any]],
     required_documents: List[Dict[str, Any]],
@@ -25,22 +61,23 @@ def check_document_readiness(
         }
 
     uploaded_types = {
-        str(doc.get("document_type", "")).strip().casefold()
+        _normalize_doc_type(doc.get("document_type"))
         for doc in (user_documents or [])
-        if doc.get("document_type")
+        if doc.get("document_type") and _normalize_doc_type(doc.get("document_type")) != "unknown"
     }
 
     items: List[Dict[str, Any]] = []
     available_count = 0
 
     for req in required_documents:
-        req_type = str(req.get("document_type") or "").strip().casefold()
-        req_name = req.get("name") or req.get("document_name") or req_type
+        raw_req_type = str(req.get("document_type") or "").strip().casefold()
+        req_type = _normalize_doc_type(raw_req_type)
+        req_name = req.get("name") or req.get("document_name") or raw_req_type
         is_present = bool(req_type and req_type in uploaded_types)
         if is_present:
             available_count += 1
         items.append({
-            "document_type": req_type,
+            "document_type": raw_req_type,
             "document_name": req_name,
             "is_mandatory": bool(req.get("mandatory", req.get("is_mandatory", True))),
             "uploaded": is_present,

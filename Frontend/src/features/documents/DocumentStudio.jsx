@@ -410,6 +410,7 @@ export default function DocumentStudio() {
   const [checklists, setChecklists] = useState(readChecklists);
   const [uploadedDocs, setUploadedDocs] = useState([]);
   const [uploading, setUploading] = useState(false);
+  const [uploadDocType, setUploadDocType] = useState('auto');
   const [docError, setDocError] = useState('');
   const [docSuccess, setDocSuccess] = useState('');
   const [dbSchemes, setDbSchemes] = useState([]);
@@ -541,7 +542,7 @@ export default function DocumentStudio() {
     setUploading(true);
     try {
       const fileToSend = await compressImageIfLarge(rawFile);
-      const result = await uploadDocument(fileToSend, 'auto', true);
+      const result = await uploadDocument(fileToSend, uploadDocType, true);
       setUploadedDocs((prev) => {
         const exists = prev.some((d) => d.document_id === result.document_id);
         return exists
@@ -871,17 +872,37 @@ export default function DocumentStudio() {
                 Sign In to Upload
               </Link>
             ) : (
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#202B45] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#C66B51]">
-                <Upload size={16} />
-                {uploading ? 'Processing...' : 'Upload Document'}
-                <input
-                  type="file"
-                  accept=".pdf,.docx,.txt,.png,.jpg,.jpeg"
-                  onChange={handleFileUpload}
-                  disabled={uploading}
-                  className="hidden"
-                />
-              </label>
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  value={uploadDocType}
+                  onChange={(e) => setUploadDocType(e.target.value)}
+                  aria-label="Document type"
+                  className="rounded-xl border border-[#202B45]/15 bg-[#F4EBDD]/60 px-3 py-2.5 text-xs font-medium text-[#202B45] outline-none focus:border-[#C66B51]"
+                >
+                  <option value="auto">Auto-detect type</option>
+                  <option value="identity">Identity Proof (Aadhaar / ID)</option>
+                  <option value="bank">Bank Account / Passbook</option>
+                  <option value="land">Land Record (7/12 / Khasra)</option>
+                  <option value="income">Income Certificate</option>
+                  <option value="residence">Residence / Domicile</option>
+                  <option value="address">Address Proof / Ration Card</option>
+                  <option value="caste_certificate">Caste Certificate</option>
+                  <option value="birth">Birth Certificate</option>
+                  <option value="education">Education / Marksheet</option>
+                  <option value="medical">Medical / Disability</option>
+                </select>
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#202B45] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#C66B51]">
+                  <Upload size={16} />
+                  {uploading ? 'Processing...' : 'Upload Document'}
+                  <input
+                    type="file"
+                    accept=".pdf,.docx,.txt,.png,.jpg,.jpeg"
+                    onChange={handleFileUpload}
+                    disabled={uploading}
+                    className="hidden"
+                  />
+                </label>
+              </div>
             )}
           </div>
 
@@ -958,10 +979,30 @@ export default function DocumentStudio() {
               </div>
               {readiness && (
                 <div className="mt-3 rounded-2xl bg-[#F4EBDD]/70 p-4">
-                  <p className="text-xs font-semibold text-[#202B45]">
-                    {readiness.available_count} / {readiness.total_required} document types uploaded ({readiness.readiness_percentage}%)
-                  </p>
-                  <p className="mt-1 text-xs text-[#202B45]/60">{readiness.message}</p>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs font-semibold text-[#202B45]">
+                      {readiness.available_count} / {readiness.total_required} document types uploaded ({readiness.readiness_percentage}%)
+                    </p>
+                  </div>
+                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#202B45]/10">
+                    <div
+                      className="h-full rounded-full bg-[#789276] transition-all duration-300"
+                      style={{ width: `${Math.min(100, readiness.readiness_percentage || 0)}%` }}
+                    />
+                  </div>
+                  <p className="mt-2 text-xs text-[#202B45]/60">{readiness.message}</p>
+                  {readiness.items?.length > 0 && (
+                    <ul className="mt-2.5 space-y-1 text-xs">
+                      {readiness.items.map((it) => (
+                        <li
+                          key={`${it.document_type}-${it.document_name}`}
+                          className={it.uploaded ? 'text-[#789276] font-medium' : 'text-[#202B45]/60'}
+                        >
+                          {it.uploaded ? '✓' : '○'} {it.document_name} ({it.uploaded ? 'uploaded — not officially verified' : 'missing'})
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               )}
             </div>
