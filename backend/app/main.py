@@ -50,15 +50,6 @@ _ENV_ORIGINS = [
 ]
 ALLOWED_ORIGINS = list(dict.fromkeys(_DEFAULT_ORIGINS + _ENV_ORIGINS))
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=ALLOWED_ORIGINS,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-
 @app.middleware("http")
 async def monitoring_middleware(request: Request, call_next):
     start = time.perf_counter()
@@ -89,6 +80,16 @@ async def monitoring_middleware(request: Request, call_next):
             status_code=500,
             content={"detail": "An unexpected server error occurred."},
         )
+
+
+# Add CORSMiddleware AFTER @app.middleware("http") so it wraps EVERY response (including 500 errors)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=ALLOWED_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 app.include_router(auth_router, prefix="/api/auth", tags=["Authentication"])

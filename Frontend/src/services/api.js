@@ -160,19 +160,52 @@ export const uploadDocument = async (file, documentType = 'auto', indexForAssist
   formData.append('file', file);
   formData.append('document_type', documentType);
   formData.append('index_for_assistant', String(indexForAssistant));
-  const response = await api.post('/documents/upload', formData, {
-    timeout: 60000,
-    transformRequest: [
-      (data, headers) => {
-        if (headers) {
-          delete headers['Content-Type'];
-          delete headers['content-type'];
-        }
-        return data;
-      },
-    ],
-  });
-  return response.data;
+
+  const headers = {};
+  try {
+    const token = sessionStorage.getItem('gramsetu_token');
+    if (token) headers.Authorization = `Bearer ${token}`;
+  } catch {
+    // Ignore storage access errors
+  }
+
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), 60000);
+  try {
+    const res = await fetch(`${API_BASE_URL}/documents/upload`, {
+      method: 'POST',
+      headers,
+      body: formData,
+      signal: controller.signal,
+    });
+    const payload = await res.json().catch(() => ({}));
+    if (res.status === 401) {
+      try {
+        sessionStorage.removeItem('gramsetu_token');
+        sessionStorage.removeItem('gramsetu_user');
+      } catch {
+        // Ignore storage errors
+      }
+      window.dispatchEvent(new Event('gramsetuAuthExpired'));
+    }
+    if (!res.ok) {
+      const err = new Error(
+        typeof payload?.detail === 'string'
+          ? payload.detail
+          : `Upload failed (HTTP ${res.status})`
+      );
+      err.response = { status: res.status, data: payload };
+      throw err;
+    }
+    return payload;
+  } catch (err) {
+    if (err.name === 'AbortError') {
+      throw new Error('Upload timed out. Please try a smaller file or wait for the server to wake up.');
+    }
+    throw err;
+  } finally {
+    window.clearTimeout(timeoutId);
+  }
 };
 
 export const deleteDocument = async (documentId) => {
